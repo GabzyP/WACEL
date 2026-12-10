@@ -16,9 +16,7 @@ import {
   refreshAuthSessionFromServer,
   signInWithEmail,
   signOutAccount,
-  signUpWithEmail,
   type CachedAuthSession,
-  type SignUpResult,
 } from '@/services/authService';
 
 interface AuthContextValue {
@@ -26,11 +24,6 @@ interface AuthContextValue {
   isHydrating: boolean;
   isConfigured: boolean;
   signIn: (email: string, password: string) => Promise<CachedAuthSession>;
-  signUp: (input: {
-    email: string;
-    password: string;
-    fullName?: string;
-  }) => Promise<SignUpResult>;
   createBusiness: (input: {
     name: string;
     address?: string;
@@ -137,17 +130,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return next;
   }, []);
 
-  const signUp = useCallback(
-    async (input: { email: string; password: string; fullName?: string }) => {
-      const result = await signUpWithEmail(input);
-      if (result.session) {
-        setSession(result.session);
-      }
-      return result;
-    },
-    [],
-  );
-
   const createBusiness = useCallback(
     async (input: { name: string; address?: string; openHours?: string }) => {
       const updated = await createBusinessForCurrentUser(input);
@@ -181,7 +163,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isHydrating,
       isConfigured: isSupabaseConfigured,
       signIn,
-      signUp,
       createBusiness,
       joinBusiness,
       signOut,
@@ -192,7 +173,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       isHydrating,
       signIn,
-      signUp,
       createBusiness,
       joinBusiness,
       signOut,

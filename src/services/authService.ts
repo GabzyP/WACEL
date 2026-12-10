@@ -42,11 +42,6 @@ export interface FamilyMember {
   updatedAt?: string;
 }
 
-export interface SignUpResult {
-  session: CachedAuthSession | null;
-  needsEmailConfirmation: boolean;
-}
-
 interface SupabaseBusinessRow {
   id: string;
   name: string;
@@ -264,22 +259,35 @@ async function hydrateUserProfileAndBusiness(
     const cleanName = fallbackName?.trim() || DEFAULT_USER_NAME;
     const { data: inserted, error: insertErr } = await client
       .from('profiles')
-      .upsert(
-        {
-          id: userId,
-          full_name: cleanName,
-          phone: '',
-          role: 'member',
-        },
-        { onConflict: 'id' },
-      )
+      .insert({
+        id: userId,
+        full_name: cleanName,
+        phone: '',
+        role: 'member',
+      })
       .select('id, business_id, full_name, phone, avatar_url, role, updated_at')
       .single<SupabaseProfileRow>();
 
     if (insertErr) {
-      throw new Error(translateAuthError(insertErr.message));
+      // Jika baris ternyata sudah dibuat secara bersamaan (duplicate key 23505), baca ulang
+      if (insertErr.code === '23505') {
+        const { data: retryProfile, error: retryErr } = await client
+          .from('profiles')
+          .select('id, business_id, full_name, phone, avatar_url, role, updated_at')
+          .eq('id', userId)
+          .single<SupabaseProfileRow>();
+        if (retryErr || !retryProfile) {
+          throw new Error(
+            translateAuthError(retryErr?.message ?? insertErr.message),
+          );
+        }
+        profile = retryProfile;
+      } else {
+        throw new Error(translateAuthError(insertErr.message));
+      }
+    } else {
+      profile = inserted;
     }
-    profile = inserted;
   }
 
   let business: SupabaseBusinessRow | null = null;
@@ -502,9 +510,10 @@ export async function signInWithEmail(
 
   const prevBusinessId = getCachedAuthSession()?.businessId ?? null;
   const fallbackName =
-    typeof data.user.user_metadata?.full_name === 'string'
-      ? data.user.user_metadata.full_name
-      : undefined;
+    typeof data.user.user_metadata?.full_name === 'string' &&
+    data.user.user_metadata.full_name.trim()
+      ? data.user.user_metadata.full_name.trim()
+      : DEFAULT_USER_NAME;
 
   const session = await hydrateUserProfileAndBusiness(
     data.user.id,
@@ -527,61 +536,6 @@ export async function signInWithEmail(
   }
 
   return session;
-}
-
-export async function signUpWithEmail(input: {
-  email: string;
-  password: string;
-  fullName?: string;
-}): Promise<SignUpResult> {
-  const client = requireSupabase();
-  const cleanEmail = input.email.trim().toLowerCase();
-  const cleanName = input.fullName?.trim() || DEFAULT_USER_NAME;
-
-  const { data, error } = await client.auth.signUp({
-    email: cleanEmail,
-    password: input.password,
-    options: {
-      data: {
-        full_name: cleanName,
-      },
-    },
-  });
-
-  if (error) {
-    throw new Error(translateAuthError(error.message));
-  }
-
-  // Jika Supabase memerlukan konfirmasi email, data.session bernilai null
-  if (!data.session || !data.user) {
-    return {
-      session: null,
-      needsEmailConfirmation: true,
-    };
-  }
-
-  // Pastikan full_name tersimpan di tabel profiles
-  await client
-    .from('profiles')
-    .upsert(
-      {
-        id: data.user.id,
-        full_name: cleanName,
-        role: 'member',
-      },
-      { onConflict: 'id' },
-    );
-
-  const session = await hydrateUserProfileAndBusiness(
-    data.user.id,
-    data.user.email ?? cleanEmail,
-    cleanName,
-  );
-
-  return {
-    session,
-    needsEmailConfirmation: false,
-  };
 }
 
 /**

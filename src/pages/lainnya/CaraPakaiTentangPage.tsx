@@ -73,9 +73,11 @@ export function CaraPakaiTentangPage() {
       {/* Tentang WACEL Footer Card */}
       <section aria-label="Tentang WACEL">
         <div className="bg-surface-container-lowest rounded-lg p-gutter-xl shadow-card border border-outline-variant/60 flex items-center gap-gutter-md">
-          <div className="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center font-headline text-headline-md shrink-0 select-none">
-            W
-          </div>
+          <img
+            src="/logo.png"
+            alt="Logo WACEL"
+            className="w-14 h-14 object-contain shrink-0 select-none"
+          />
           <div className="min-w-0">
             <p className="font-title text-title-lg text-on-surface">
               Tentang WACEL

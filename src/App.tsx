@@ -32,9 +32,11 @@ function AuthLoadingSplash() {
   return (
     <div className="min-h-[100dvh] bg-surface flex items-center justify-center">
       <div className="flex flex-col items-center gap-gutter-md">
-        <div className="w-12 h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center font-headline text-headline-md shadow-hero-primary">
-          W
-        </div>
+        <img
+          src="/logo.png"
+          alt="Logo WACEL"
+          className="w-16 h-16 object-contain select-none"
+        />
         <p className="font-label text-label-md text-on-surface-variant">
           Memeriksa sesi akun WACEL…
         </p>
