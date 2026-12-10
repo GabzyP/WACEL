@@ -1,0 +1,155 @@
+import { useState, type FormEvent } from 'react';
+import {
+  CakeSlice,
+  Landmark,
+  ShoppingBasket,
+  Smartphone,
+  type LucideIcon,
+} from 'lucide-react';
+import { SubPageLayout } from '@/components/layout/SubPageLayout';
+import { ToastNotice } from '@/components/ui/ToastNotice';
+import { useToast } from '@/lib/useToast';
+
+interface BusinessLineItem {
+  id: 'sembako' | 'kue' | 'pulsa' | 'brilink';
+  label: string;
+  icon: LucideIcon;
+}
+
+const BUSINESS_LINES: readonly BusinessLineItem[] = [
+  { id: 'sembako', label: 'Warung Sembako', icon: ShoppingBasket },
+  { id: 'kue', label: 'Kue Pesanan', icon: CakeSlice },
+  { id: 'pulsa', label: 'Penjualan Pulsa', icon: Smartphone },
+  { id: 'brilink', label: 'Agen BRILink', icon: Landmark },
+];
+
+export function ProfilUsahaPage() {
+  const [businessName, setBusinessName] = useState('Warung WACEL Siti');
+  const [address, setAddress] = useState('Jl. Melati No. 14, Kel. Sukamaju');
+  const [openHours, setOpenHours] = useState('06.00 - 21.00');
+  const [activeLines, setActiveLines] = useState<Record<string, boolean>>({
+    sembako: true,
+    kue: true,
+    pulsa: true,
+    brilink: true,
+  });
+  const { toastMessage, showToast } = useToast();
+
+  const handleToggleLine = (id: string) => {
+    setActiveLines((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    showToast('Profil usaha disimpan (simulasi)');
+  };
+
+  return (
+    <SubPageLayout title="Profil Usaha">
+      <ToastNotice message={toastMessage} />
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-lg">
+        {/* Business Identity Card */}
+        <section className="bg-surface-container-lowest rounded-lg p-gutter-xl shadow-card border border-outline-variant/60 flex flex-col gap-gutter-lg">
+          <div className="flex flex-col gap-gutter-xs">
+            <label
+              htmlFor="nama-usaha"
+              className="font-label text-label-md text-on-surface"
+            >
+              Nama Usaha Utama
+            </label>
+            <input
+              id="nama-usaha"
+              type="text"
+              value={businessName}
+              onChange={(event) => setBusinessName(event.target.value)}
+              className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg text-on-surface focus:border-primary focus:ring-primary"
+            />
+          </div>
+
+          <div className="flex flex-col gap-gutter-xs">
+            <label
+              htmlFor="alamat-warung"
+              className="font-label text-label-md text-on-surface"
+            >
+              Alamat Warung
+            </label>
+            <input
+              id="alamat-warung"
+              type="text"
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+              className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:border-primary focus:ring-primary"
+            />
+          </div>
+
+          <div className="flex flex-col gap-gutter-xs">
+            <label
+              htmlFor="jam-buka"
+              className="font-label text-label-md text-on-surface"
+            >
+              Jam Buka
+            </label>
+            <input
+              id="jam-buka"
+              type="text"
+              value={openHours}
+              onChange={(event) => setOpenHours(event.target.value)}
+              className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg tabular-nums text-on-surface focus:border-primary focus:ring-primary"
+            />
+          </div>
+        </section>
+
+        {/* 4 Active Businesses Toggles */}
+        <section
+          aria-label="Usaha Aktif"
+          className="flex flex-col gap-gutter-sm"
+        >
+          <h2 className="font-label text-label-md text-on-surface-variant px-gutter-xs">
+            Usaha yang Dijalankan
+          </h2>
+
+          <div className="bg-surface-container-lowest rounded-lg shadow-card border border-outline-variant/60 overflow-hidden">
+            <ul className="divide-y divide-outline-variant">
+              {BUSINESS_LINES.map(({ id, label, icon: Icon }) => (
+                <li
+                  key={id}
+                  className="px-gutter-lg py-gutter-md min-h-[56px] flex items-center justify-between gap-gutter-md"
+                >
+                  <label
+                    htmlFor={`usaha-${id}`}
+                    className="flex items-center gap-gutter-md flex-1 cursor-pointer"
+                  >
+                    <Icon
+                      className="w-5 h-5 text-primary shrink-0"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                    <span className="font-title text-title-md text-on-surface">
+                      {label}
+                    </span>
+                  </label>
+                  <input
+                    id={`usaha-${id}`}
+                    type="checkbox"
+                    checked={Boolean(activeLines[id])}
+                    onChange={() => handleToggleLine(id)}
+                    aria-label={`Aktifkan ${label}`}
+                    className="w-5 h-5 rounded text-primary border-outline-variant focus:ring-primary"
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <button
+          type="submit"
+          className="w-full min-h-[52px] px-gutter-xl rounded-md bg-primary text-on-primary hover:bg-on-primary-container active:scale-[0.99] transition-transform duration-state-change ease-state-change font-label text-label-lg shadow-sm"
+        >
+          Simpan Perubahan
+        </button>
+      </form>
+    </SubPageLayout>
+  );
+}

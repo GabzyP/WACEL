@@ -219,12 +219,12 @@ export function RingkasanPage() {
           )}
         </div>
 
-        <button
-          type="button"
+        <Link
+          to="/lainnya/riwayat-lengkap"
           className="w-full min-h-[48px] rounded-md text-primary hover:bg-primary-container/60 active:scale-[0.99] transition-colors duration-state-change font-label text-label-lg inline-flex items-center justify-center"
         >
           Lihat Semua Riwayat
-        </button>
+        </Link>
       </section>
 
       {/* Bottom Sheet: Detail / Edit / Hapus Riwayat */}
