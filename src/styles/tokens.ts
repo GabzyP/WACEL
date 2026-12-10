@@ -1,0 +1,73 @@
+/**
+ * WACEL Design System Tokens
+ * Sumber kebenaran: docs/stitch-reference/html/01-ringkasan/code.html
+ */
+
+export const wacelTokens = {
+  colors: {
+    primary: '#1D4ED8',
+    onPrimary: '#FFFFFF',
+    primaryContainer: '#EFF6FF',
+    onPrimaryContainer: '#1E3A8A',
+    secondary: '#475569',
+    onSecondary: '#FFFFFF',
+    secondaryContainer: '#E2E8F0',
+    onSecondaryContainer: '#1E293B',
+    income: '#15803D',
+    onIncome: '#FFFFFF',
+    incomeContainer: '#DCFCE7',
+    onIncomeContainer: '#14532D',
+    expense: '#C81E1E',
+    onExpense: '#FFFFFF',
+    expenseContainer: '#FEE2E2',
+    onExpenseContainer: '#7F1D1D',
+    warning: '#B45309',
+    onWarning: '#FFFFFF',
+    warningContainer: '#FEF3C7',
+    onWarningContainer: '#78350F',
+    error: '#C81E1E',
+    onError: '#FFFFFF',
+    errorContainer: '#FEE2E2',
+    onErrorContainer: '#7F1D1D',
+    background: '#F5F7FA',
+    onBackground: '#0F172A',
+    surface: '#F5F7FA',
+    surfaceContainerLowest: '#FFFFFF',
+    surfaceContainerLow: '#F8FAFC',
+    surfaceContainer: '#F1F5F9',
+    surfaceContainerHigh: '#E2E8F0',
+    onSurface: '#0F172A',
+    onSurfaceVariant: '#475569',
+    outline: '#637389',
+    outlineVariant: '#E2E8F0',
+  },
+  radius: {
+    sm: '8px',
+    md: '12px',
+    lg: '16px',
+    xl: '20px',
+    full: '9999px',
+  },
+  spacing: {
+    gutterXs: '4px',
+    gutterSm: '8px',
+    gutterMd: '12px',
+    gutterLg: '16px',
+    gutterXl: '20px',
+    section: '24px',
+    pageMargin: '16px',
+  },
+  shadows: {
+    card: '0 2px 10px rgba(15, 23, 42, 0.05)',
+    heroPrimary: '0 6px 20px rgba(29, 78, 216, 0.22)',
+    heroExpense: '0 6px 20px rgba(200, 30, 30, 0.22)',
+    bottomNav: '0 -4px 16px rgba(15, 23, 42, 0.06)',
+  },
+  layout: {
+    mobileMaxWidth: '430px',
+    bottomNavHeight: '76px',
+  },
+  typography: {
+    fontFamily: '"Plus Jakarta Sans", sans-serif',
+  },
+} as const;
