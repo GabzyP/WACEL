@@ -75,8 +75,7 @@ export const RECENT_ACTIVITIES_MOCK: ActivityHistoryItem[] = [
     assetLabel: 'Cash',
     amount: 102000,
     amountTone: 'income',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrAamvnYKoerNRvloDhzp12-lDi4qGE7cAq5t7UR895syVYWsPSZx2Y4GIkWZdKl8qKvqvY1Vpweyy6TBGPdEkhI2xg36v43RjP5kffuD98SMxGRU3pxzITcma3nQG-S1MAPj5JD4jSjcKhq4x-UphssPlll8PYO6XMEim-V3J1zB8cmpd47ZkIA0Yt-3nSmujT-2-C0BJR7qqqtrVxIHZ_asByG2OIjEN-61Jl46XxiGEJt5Qtr4A',
+    imageUrl: '/images/beras.svg',
     imageAlt: 'Beras Pandan 5 kg',
     fallbackCategory: 'sembako',
   },
@@ -107,8 +106,7 @@ export const RECENT_ACTIVITIES_MOCK: ActivityHistoryItem[] = [
     assetLabel: 'Cash',
     amount: 150000,
     amountTone: 'income',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrBRaL4eDPxWMixaLk1y7gfN-6mvNnMDkHTco-TZw_0TNhlk-X9U7YWuyPkfkyXoE-aku_xhV-u4q4ORJV8a2m3wOpNQF0nuVYx_YybFWLHbaeMiSnWKHGuNABKKTblm9810wP-VUAicK6eRg8K68IMShb7ordKlnTjJFu1xbf6ubCTrBPKP4t9dRtyxP2HPR3eCBsISFsgAEKnQZgbBUzcp50kIQnDlasYudMhEjFTAQRGA2Xbj',
+    imageUrl: '/images/bolu.svg',
     imageAlt: 'Bolu Pandan Keju',
     fallbackCategory: 'kue',
   },
@@ -119,8 +117,7 @@ export const RECENT_ACTIVITIES_MOCK: ActivityHistoryItem[] = [
     assetLabel: 'Cash',
     amount: -465000,
     amountTone: 'expense',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrDtyKWxhy-X8H26s73m8_pceXpkBP2dXGrmrNrppSgsfA3EmrMTU_Fl0xF49cNd30Rhawx5LhXOj0KMGhID6fDTrtard_naWZanbDIsZUP9uu74X_9Mab1d4-Oa5MFV5me7_2TNTDKhRYjkej86eN80CptuVNRbnYiGM1X4QT8ZPagiOoywvhTYki585_aAiHaknYUpT2vSv7f77aBFpylf8KYBuMVKHYud5Jz3rLnvwPQbBVWXiSZT',
+    imageUrl: '/images/minyak.svg',
     imageAlt: 'Minyak Kita 2 L',
     fallbackCategory: 'sembako',
   },
@@ -154,8 +151,7 @@ export const SEMBAKO_PRODUCTS_MOCK: SembakoProductMock[] = [
     price: 74000,
     stock: 12,
     minStockAlert: 5,
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrAamvnYKoerNRvloDhzp12-lDi4qGE7cAq5t7UR895syVYWsPSZx2Y4GIkWZdKl8qKvqvY1Vpweyy6TBGPdEkhI2xg36v43RjP5kffuD98SMxGRU3pxzITcma3nQG-S1MAPj5JD4jSjcKhq4x-UphssPlll8PYO6XMEim-V3J1zB8cmpd47ZkIA0Yt-3nSmujT-2-C0BJR7qqqtrVxIHZ_asByG2OIjEN-61Jl46XxiGEJt5Qtr4A',
+    imageUrl: '/images/beras.svg',
   },
   {
     id: 'smb-2',
@@ -164,8 +160,7 @@ export const SEMBAKO_PRODUCTS_MOCK: SembakoProductMock[] = [
     price: 34000,
     stock: 3,
     minStockAlert: 5,
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrCC_HMeayota8Ld9Ab7VNATdAE1RV8SdT4VcDKWmV9tROTkTmXQwv8fEZweXYGpOHzmhOSmp4tcZO10HsFzTH89DCqXiISGb-UryWxO9nXq-Rb4aza_EqfHOjkzG0wpCG_k4AxGCnz3oefjretUzI87mMhb4xAtCc6svXA65AY-pelE8n-APAv63Wf_JyW7w4_fnoaJrD_0Kn3YcciLYS6t2ZxTfdy1mBEct1i0Ruf7ENdvwe0H2XiT',
+    imageUrl: '/images/minyak.svg',
   },
   {
     id: 'smb-3',
@@ -174,8 +169,7 @@ export const SEMBAKO_PRODUCTS_MOCK: SembakoProductMock[] = [
     price: 21000,
     stock: 0,
     minStockAlert: 3,
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrC3OjCqbmnXsFanJUfv97vDY-0CVg1JhSQH6ZOY32gC8JmFYGiLkNg5eykOfQPZnGbaGwrX4z1KZS9l0VR_a4gjgf8QW2TLo-oriuL39v-OkWNSWlnvEPYNKBFaHIQwBr_zxyu-bSu5ux6oaQqHGOn6dFDGuhwpaMRq6oG-gsy5q083hFHZuYFGJSZhMgiZ4A24LLvCoXZcgDwjn_GyKMS2x6d6lgkOgzHAwM0ZqemCGg-1Qw',
+    imageUrl: '/images/gas.svg',
   },
   {
     id: 'smb-4',
@@ -184,8 +178,7 @@ export const SEMBAKO_PRODUCTS_MOCK: SembakoProductMock[] = [
     price: 28000,
     stock: 18,
     minStockAlert: 5,
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrD1pIciHOQo4Yx3eNokJ9-hnrhl-78APOUEKfr_Z3F_SbLXRPcZjmsdW38WnL4BkQoP2de_ZRkZ3Uic5iJyXF7WSoT1TDrtDfUZ1tRA8rA_8-XYwXJhT2W94ZoSf3dEqiDWy7dlOo8C3JYr8vxYMl62hSPqr-Bjw_ITMeI-6MAech2hsf439fHif0drt4NZ-tw9JLArkYp4V08u37dr-TdxvPQEmnSFyzlcFh9vdFJ46YBi3lc',
+    imageUrl: '/images/telur.svg',
   },
 ];
 
@@ -195,16 +188,14 @@ export const KUE_PRODUCTS_MOCK: KueProductMock[] = [
     name: 'Bolu Pandan Keju',
     description: 'Loyang bulat 22 cm, tabur keju parut',
     price: 75000,
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrBRaL4eDPxWMixaLk1y7gfN-6mvNnMDkHTco-TZw_0TNhlk-X9U7YWuyPkfkyXoE-aku_xhV-u4q4ORJV8a2m3wOpNQF0nuVYx_YybFWLHbaeMiSnWKHGuNABKKTblm9810wP-VUAicK6eRg8K68IMShb7ordKlnTjJFu1xbf6ubCTrBPKP4t9dRtyxP2HPR3eCBsISFsgAEKnQZgbBUzcp50kIQnDlasYudMhEjFTAQRGA2Xbj',
+    imageUrl: '/images/bolu.svg',
   },
   {
     id: 'kue-2',
     name: 'Risoles Mayo (10)',
     description: 'Isi smoked beef, telur, dan mayo gurih',
     price: 35000,
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrDAHoL4zeKHwKJowW8zW3ySqZOP8lF1zigRNb157yoIn68KfdOQFWRvrRTg-HImFyySFPbyuyiiorE4pD1KzyoSK1vkYRzzqEjc3WbwqnMxBvD0f82ZNOF2NvBUqqQHth-nRH2KVluBXqXC8hUExIlUMTUMGvnvlCk5jEwgWVm7n84mfTlNcQQIf3qJ8w6VVmvUIhGZheAPhScF0QzgbTyxPdaqkXOYuMk55Y0f3uk4mS05N8Hk5g',
+    imageUrl: '/images/risoles.svg',
   },
 ];
 
@@ -215,8 +206,7 @@ export const ASSET_CARDS_MOCK: AssetCardMock[] = [
     balance: 3150000,
     incomeToday: 620000,
     expenseToday: 510000,
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrC6FI9sKRiHdyM5gxpKfnm1JxOWShRZbPcAl2rbIARll0xNSLDa5hCzS5yjgN4_RDKlZB2TvZ8PuOQi8WsGq5x20ZymC01U5TRkSmX7lyVWh2aaSYV_lou-nXWgaTVQyVvcPz-iJTofpURWRDp4OxvY2wuwwCoy0-ico0wBu3qCS4TQcbnmjCP_hApAsBnzI7QoC739P3IBVL2gK7Y8BtEAOkdnAEBlU8LWF8wf55lW_c3o',
+    imageUrl: '/images/asset-cash.svg',
     recentTransactions: [
       {
         id: 'tx-cash-1',
@@ -240,8 +230,7 @@ export const ASSET_CARDS_MOCK: AssetCardMock[] = [
     balance: 12850000,
     incomeToday: 850000,
     expenseToday: 1200000,
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrDni0m8vlmFoC82aw0gpSkDAN9vgan2xEyNq_DTiM1Yu9_sqc1WvWVHjg4hxCGY7utZ6YuZmAz0dtNMUxbTRwJvLGWQkbu5GVnFFAoO80S6pOAD1VgcW-3XV1Fj0UJ4kW3RXeA3ZV1MaQt_slqFLWLYDuk8pBCIEXGDEzyr1pP42-yhirz2m3RMLw0I7_wu--qPsYE_Fz7ms_jlirElKfyrPtPAFKZSX2Kz9OU5aD2dpU0',
+    imageUrl: '/images/asset-bri.svg',
     primaryActionHighlight: true,
     recentTransactions: [
       {
@@ -266,8 +255,7 @@ export const ASSET_CARDS_MOCK: AssetCardMock[] = [
     balance: 2450000,
     incomeToday: 500000,
     expenseToday: 275000,
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrAKWnqi1eBUymahTfwXoOacCA9ot5kJQQL_RpLGV9jocaRnL8OUOGQnzsh8qLl3Q5R380SN1SJHajVd1vw7Gec0V5kJP6PVSnx1oKtqptUCUpLKXacu5WIWOXPFc66zyPcKvGm7uNifzlk6RBhD5ZjYJqy9hdVSQ62aFDVRyJRZDw7B_t-5zDQx-QxclI5ryUEaes9qrGs1Miqkmt-YcaNrlNTCVAaZJXd3SCAdz0JnVo65wHNy',
+    imageUrl: '/images/asset-jolona.svg',
     recentTransactions: [
       {
         id: 'tx-jol-1',

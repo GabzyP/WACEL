@@ -1,46 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ChangeEvent } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { ImagePlus, Pencil, Plus, Search } from 'lucide-react';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { MediaThumb } from '@/components/ui/MediaThumb';
 import { ToastNotice } from '@/components/ui/ToastNotice';
-import { KUE_PRODUCTS_MOCK, SEMBAKO_PRODUCTS_MOCK } from '@/data/mockData';
+import { db, type ProductRecord, type ProductType } from '@/db';
 import { formatRupiah } from '@/lib/format';
 import { useToast } from '@/lib/useToast';
+import { createProduct, deleteProduct, updateProduct } from '@/services';
 
-type ProductCategory = 'sembako' | 'kue';
-type FilterTab = 'semua' | ProductCategory;
-
-interface ManagedProduct {
-  id: string;
-  name: string;
-  category: ProductCategory;
-  description: string;
-  price: number;
-  stock: number | null;
-  imageUrl?: string;
-}
-
-const INITIAL_PRODUCTS: ManagedProduct[] = [
-  ...SEMBAKO_PRODUCTS_MOCK.map((p) => ({
-    id: p.id,
-    name: p.name,
-    category: 'sembako' as const,
-    description: p.description,
-    price: p.price,
-    stock: p.stock,
-    imageUrl: p.imageUrl,
-  })),
-  ...KUE_PRODUCTS_MOCK.map((k) => ({
-    id: k.id,
-    name: k.name,
-    category: 'kue' as const,
-    description: k.description,
-    price: k.price,
-    stock: null,
-    imageUrl: k.imageUrl,
-  })),
-];
+type FilterTab = 'semua' | ProductType;
 
 const FILTER_TABS: readonly { id: FilterTab; label: string }[] = [
   { id: 'semua', label: 'Semua' },
@@ -49,7 +19,15 @@ const FILTER_TABS: readonly { id: FilterTab; label: string }[] = [
 ];
 
 export function KelolaProdukPage() {
-  const [products, setProducts] = useState<ManagedProduct[]>(INITIAL_PRODUCTS);
+  const products = useLiveQuery(
+    async () => {
+      const list = await db.products.toArray();
+      return list.sort((a, b) => a.createdAt - b.createdAt);
+    },
+    [],
+    [],
+  );
+
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<FilterTab>('semua');
 
@@ -57,7 +35,7 @@ export function KelolaProdukPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formName, setFormName] = useState('');
-  const [formCategory, setFormCategory] = useState<ProductCategory>('sembako');
+  const [formCategory, setFormCategory] = useState<ProductType>('sembako');
   const [formDesc, setFormDesc] = useState('');
   const [formPrice, setFormPrice] = useState('');
   const [formStock, setFormStock] = useState('');
@@ -70,8 +48,7 @@ export function KelolaProdukPage() {
   const filteredProducts = useMemo(
     () =>
       products.filter((item) => {
-        const matchCat =
-          activeFilter === 'semua' || item.category === activeFilter;
+        const matchCat = activeFilter === 'semua' || item.type === activeFilter;
         const matchText =
           !normalizedQuery ||
           item.name.toLowerCase().includes(normalizedQuery) ||
@@ -92,10 +69,10 @@ export function KelolaProdukPage() {
     setSheetOpen(true);
   };
 
-  const openEditSheet = (product: ManagedProduct) => {
+  const openEditSheet = (product: ProductRecord) => {
     setEditingId(product.id);
     setFormName(product.name);
-    setFormCategory(product.category);
+    setFormCategory(product.type);
     setFormDesc(product.description);
     setFormPrice(String(product.price));
     setFormStock(product.stock !== null ? String(product.stock) : '');
@@ -103,51 +80,54 @@ export function KelolaProdukPage() {
     setSheetOpen(true);
   };
 
-  const handleSave = () => {
+  const handleImageFile = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setFormImage(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSave = async () => {
     if (!formName.trim()) return;
     const parsedPrice = Math.max(0, Number(formPrice) || 0);
     const parsedStock =
       formCategory === 'sembako' ? Math.max(0, Number(formStock) || 0) : null;
 
     if (editingId) {
-      setProducts((prev) =>
-        prev.map((item) =>
-          item.id === editingId
-            ? {
-                ...item,
-                name: formName.trim(),
-                category: formCategory,
-                description: formDesc.trim(),
-                price: parsedPrice,
-                stock: parsedStock,
-                imageUrl: formImage,
-              }
-            : item,
-        ),
-      );
-      showToast('Produk diperbarui (simulasi)');
-    } else {
-      const nextProduct: ManagedProduct = {
-        id: `prod-${Date.now()}`,
-        name: formName.trim(),
-        category: formCategory,
-        description: formDesc.trim(),
+      await updateProduct(editingId, {
+        name: formName,
+        type: formCategory,
+        description: formDesc,
         price: parsedPrice,
         stock: parsedStock,
         imageUrl: formImage,
-      };
-      setProducts((prev) => [nextProduct, ...prev]);
-      showToast('Produk baru ditambahkan (simulasi)');
+      });
+      showToast('Produk berhasil diperbarui');
+    } else {
+      await createProduct({
+        name: formName,
+        type: formCategory,
+        description: formDesc,
+        price: parsedPrice,
+        stock: parsedStock,
+        imageUrl: formImage,
+      });
+      showToast('Produk baru berhasil ditambahkan');
     }
 
     setSheetOpen(false);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!editingId) return;
-    setProducts((prev) => prev.filter((item) => item.id !== editingId));
+    await deleteProduct(editingId);
     setSheetOpen(false);
-    showToast('Produk dihapus (simulasi)');
+    showToast('Produk dihapus');
   };
 
   return (
@@ -219,73 +199,79 @@ export function KelolaProdukPage() {
         </div>
 
         <div className="bg-surface-container-lowest rounded-lg shadow-card border border-outline-variant/60 overflow-hidden">
-          <ul className="divide-y divide-outline-variant">
-            {filteredProducts.map((product) => {
-              const stockClass =
-                product.stock === 0
-                  ? 'text-expense'
-                  : product.stock !== null && product.stock <= 5
-                    ? 'text-warning'
-                    : 'text-on-surface-variant';
+          {filteredProducts.length === 0 ? (
+            <p className="p-gutter-xl text-center font-body text-body-md text-on-surface-variant">
+              Belum ada produk yang cocok.
+            </p>
+          ) : (
+            <ul className="divide-y divide-outline-variant">
+              {filteredProducts.map((product) => {
+                const stockClass =
+                  product.stock === 0
+                    ? 'text-expense'
+                    : product.stock !== null && product.stock <= product.minStockAlert
+                      ? 'text-warning'
+                      : 'text-on-surface-variant';
 
-              return (
-                <li
-                  key={product.id}
-                  className="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md"
-                >
-                  <div className="flex items-center gap-gutter-md min-w-0">
-                    <MediaThumb
-                      src={product.imageUrl}
-                      alt={product.name}
-                      fallbackKind={product.category}
-                      className="w-14 h-14 rounded-sm border border-outline-variant/60 shrink-0"
-                      iconClassName="w-6 h-6"
-                    />
-                    <div className="min-w-0 flex flex-col gap-gutter-xs">
-                      <p className="font-title text-title-md text-on-surface leading-snug">
-                        {product.name}
-                      </p>
-                      <div className="flex items-center gap-gutter-sm flex-wrap">
-                        <span
-                          className={[
-                            'inline-block px-gutter-sm py-0.5 rounded-full font-label text-label-sm',
-                            product.category === 'sembako'
-                              ? 'bg-primary-container text-on-primary-container'
-                              : 'bg-warning-container text-on-warning-container',
-                          ].join(' ')}
-                        >
-                          {product.category === 'sembako' ? 'Sembako' : 'Kue'}
-                        </span>
-                        <span className="font-label text-label-md text-primary tabular-nums">
-                          {formatRupiah(product.price)}
-                        </span>
-                        {product.category === 'sembako' &&
-                          product.stock !== null && (
-                            <span
-                              className={[
-                                'font-label text-label-sm tabular-nums',
-                                stockClass,
-                              ].join(' ')}
-                            >
-                              • Stok: {product.stock}
-                            </span>
-                          )}
+                return (
+                  <li
+                    key={product.id}
+                    className="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md"
+                  >
+                    <div className="flex items-center gap-gutter-md min-w-0">
+                      <MediaThumb
+                        src={product.imageUrl}
+                        alt={product.name}
+                        fallbackKind={product.type}
+                        className="w-14 h-14 rounded-sm border border-outline-variant/60 shrink-0"
+                        iconClassName="w-6 h-6"
+                      />
+                      <div className="min-w-0 flex flex-col gap-gutter-xs">
+                        <p className="font-title text-title-md text-on-surface leading-snug">
+                          {product.name}
+                        </p>
+                        <div className="flex items-center gap-gutter-sm flex-wrap">
+                          <span
+                            className={[
+                              'inline-block px-gutter-sm py-0.5 rounded-full font-label text-label-sm',
+                              product.type === 'sembako'
+                                ? 'bg-primary-container text-on-primary-container'
+                                : 'bg-warning-container text-on-warning-container',
+                            ].join(' ')}
+                          >
+                            {product.type === 'sembako' ? 'Sembako' : 'Kue'}
+                          </span>
+                          <span className="font-label text-label-md text-primary tabular-nums">
+                            {formatRupiah(product.price)}
+                          </span>
+                          {product.type === 'sembako' &&
+                            product.stock !== null && (
+                              <span
+                                className={[
+                                  'font-label text-label-sm tabular-nums',
+                                  stockClass,
+                                ].join(' ')}
+                              >
+                                • Stok: {product.stock}
+                              </span>
+                            )}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <button
-                    type="button"
-                    aria-label={`Edit ${product.name}`}
-                    onClick={() => openEditSheet(product)}
-                    className="w-11 h-11 rounded-md bg-surface-container text-on-surface hover:bg-primary-container hover:text-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center shrink-0"
-                  >
-                    <Pencil className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+                    <button
+                      type="button"
+                      aria-label={`Edit ${product.name}`}
+                      onClick={() => openEditSheet(product)}
+                      className="w-11 h-11 rounded-md bg-surface-container text-on-surface hover:bg-primary-container hover:text-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center shrink-0"
+                    >
+                      <Pencil className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       </section>
 
@@ -295,7 +281,6 @@ export function KelolaProdukPage() {
         onClose={() => setSheetOpen(false)}
         title={editingId ? 'Edit Produk' : 'Tambah Produk'}
       >
-        {/* Product Photo Upload Box */}
         <div className="flex flex-col gap-gutter-xs">
           <span className="font-label text-label-md text-on-surface">
             Foto Produk
@@ -326,17 +311,11 @@ export function KelolaProdukPage() {
               type="file"
               accept="image/*"
               className="sr-only"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) {
-                  setFormImage(URL.createObjectURL(file));
-                }
-              }}
+              onChange={handleImageFile}
             />
           </label>
         </div>
 
-        {/* Nama Produk */}
         <div className="flex flex-col gap-gutter-xs">
           <label
             htmlFor="prod-name-input"
@@ -354,7 +333,6 @@ export function KelolaProdukPage() {
           />
         </div>
 
-        {/* Category Selector: Sembako / Kue */}
         <div className="flex flex-col gap-gutter-xs">
           <span className="font-label text-label-md text-on-surface">
             Kategori
@@ -378,7 +356,6 @@ export function KelolaProdukPage() {
           </div>
         </div>
 
-        {/* Deskripsi Singkat */}
         <div className="flex flex-col gap-gutter-xs">
           <label
             htmlFor="prod-desc-input"
@@ -396,7 +373,6 @@ export function KelolaProdukPage() {
           />
         </div>
 
-        {/* Harga Jual (Rp) & Stok Awal (Sembako only) */}
         <div
           className={[
             'grid gap-gutter-md',
@@ -444,7 +420,6 @@ export function KelolaProdukPage() {
           )}
         </div>
 
-        {/* Bottom Action Buttons */}
         <div className="grid grid-cols-2 gap-gutter-md pt-gutter-xs">
           <button
             type="button"

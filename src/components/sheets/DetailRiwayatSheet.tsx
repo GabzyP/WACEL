@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, Info, Pencil, Trash2 } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import type { AmountTone } from '@/data/mockData';
 import { formatRupiah } from '@/lib/format';
 
 export interface HistorySheetItem {
   id: string;
   title: string;
   subtitle: string;
-  amount: number;
-  amountTone: AmountTone;
+  /** Nominal yang ditampilkan pada header detail */
+  displayAmount: number;
+  amountTone: 'income' | 'expense' | 'neutral';
+  /** Nominal transaksi sebenarnya untuk form edit */
+  rawAmount: number;
+  /** Bila transaksi BRILink, fee ikut bisa diedit */
+  isBrilink?: boolean;
+  fee?: number;
   note?: string;
 }
 
@@ -17,6 +22,7 @@ export interface HistoryEditPayload {
   id: string;
   title: string;
   amount: number;
+  fee?: number;
   note: string;
 }
 
@@ -24,13 +30,16 @@ export interface DetailRiwayatSheetProps {
   open: boolean;
   item: HistorySheetItem | null;
   onClose: () => void;
-  onEditSave?: (payload: HistoryEditPayload) => void;
-  onDeleteConfirm?: (id: string) => void;
+  onEditSave?: (payload: HistoryEditPayload) => void | Promise<void>;
+  onDeleteConfirm?: (id: string) => void | Promise<void>;
 }
 
 type SheetMode = 'detail' | 'edit' | 'confirm_delete';
 
-function formatSignedAmount(amount: number, tone: AmountTone): string {
+function formatSignedAmount(
+  amount: number,
+  tone: 'income' | 'expense' | 'neutral',
+): string {
   const absFormatted = formatRupiah(Math.abs(amount));
   if (tone === 'income') return `+${absFormatted}`;
   if (tone === 'expense') return `-${absFormatted}`;
@@ -47,6 +56,7 @@ export function DetailRiwayatSheet({
   const [mode, setMode] = useState<SheetMode>('detail');
   const [titleInput, setTitleInput] = useState('');
   const [amountInput, setAmountInput] = useState('');
+  const [feeInput, setFeeInput] = useState('');
   const [noteInput, setNoteInput] = useState('');
   const [errorText, setErrorText] = useState<string | null>(null);
 
@@ -54,14 +64,15 @@ export function DetailRiwayatSheet({
     if (open && item) {
       setMode('detail');
       setTitleInput(item.title);
-      setAmountInput(String(Math.abs(item.amount)));
+      setAmountInput(String(Math.abs(item.rawAmount)));
+      setFeeInput(item.fee !== undefined ? String(item.fee) : '0');
       setNoteInput(item.note ?? '');
       setErrorText(null);
     }
   }, [open, item]);
 
   const subtitleText = item
-    ? formatSignedAmount(item.amount, item.amountTone)
+    ? formatSignedAmount(item.displayAmount, item.amountTone)
     : undefined;
 
   const subtitleColorClass =
@@ -71,7 +82,7 @@ export function DetailRiwayatSheet({
         ? 'text-expense'
         : 'text-on-surface-variant';
 
-  const handleSaveEdit = () => {
+  const handleSaveEdit = async () => {
     if (!item) return;
     const parsedAmount = Number(amountInput);
     if (!titleInput.trim()) {
@@ -83,18 +94,21 @@ export function DetailRiwayatSheet({
       return;
     }
 
-    onEditSave?.({
+    const parsedFee = item.isBrilink ? Math.max(0, Number(feeInput) || 0) : undefined;
+
+    await onEditSave?.({
       id: item.id,
       title: titleInput.trim(),
-      amount: item.amountTone === 'expense' ? -parsedAmount : parsedAmount,
+      amount: parsedAmount,
+      fee: parsedFee,
       note: noteInput.trim(),
     });
     onClose();
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!item) return;
-    onDeleteConfirm?.(item.id);
+    await onDeleteConfirm?.(item.id);
     onClose();
   };
 
@@ -120,16 +134,29 @@ export function DetailRiwayatSheet({
               <span className="font-label text-label-md text-on-surface-variant">
                 Waktu &amp; Aset
               </span>
-              <span className="font-title text-title-md text-on-surface">
+              <span className="font-title text-title-md text-on-surface text-right">
                 {item.subtitle}
               </span>
             </div>
+            {item.isBrilink && (
+              <div className="flex items-center justify-between gap-gutter-sm">
+                <span className="font-label text-label-md text-on-surface-variant">
+                  Nominal / Admin
+                </span>
+                <span className="font-title text-title-md text-on-surface tabular-nums text-right">
+                  {formatRupiah(item.rawAmount)} • Admin{' '}
+                  {formatRupiah(item.fee ?? 0)}
+                </span>
+              </div>
+            )}
             <div className="flex items-center justify-between gap-gutter-sm">
               <span className="font-label text-label-md text-on-surface-variant">
                 Catatan
               </span>
               <span className="font-body text-body-md text-on-surface-variant text-right">
-                {item.note && item.note.length > 0 ? item.note : 'Tidak ada catatan'}
+                {item.note && item.note.length > 0
+                  ? item.note
+                  : 'Tidak ada catatan'}
               </span>
             </div>
           </div>
@@ -155,7 +182,7 @@ export function DetailRiwayatSheet({
         </>
       )}
 
-      {mode === 'edit' && (
+      {mode === 'edit' && item && (
         <div className="flex flex-col gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
             <label
@@ -176,25 +203,53 @@ export function DetailRiwayatSheet({
             />
           </div>
 
-          <div className="flex flex-col gap-gutter-xs">
-            <label
-              htmlFor="edit-riwayat-nominal"
-              className="font-label text-label-md text-on-surface"
-            >
-              Nominal
-            </label>
-            <input
-              id="edit-riwayat-nominal"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              value={amountInput}
-              onChange={(event) => {
-                setAmountInput(event.target.value);
-                if (errorText) setErrorText(null);
-              }}
-              className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums focus:border-primary focus:ring-primary"
-            />
+          <div
+            className={
+              item.isBrilink
+                ? 'grid grid-cols-2 gap-gutter-sm'
+                : 'flex flex-col gap-gutter-xs'
+            }
+          >
+            <div className="flex flex-col gap-gutter-xs">
+              <label
+                htmlFor="edit-riwayat-nominal"
+                className="font-label text-label-md text-on-surface"
+              >
+                Nominal
+              </label>
+              <input
+                id="edit-riwayat-nominal"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                value={amountInput}
+                onChange={(event) => {
+                  setAmountInput(event.target.value);
+                  if (errorText) setErrorText(null);
+                }}
+                className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums focus:border-primary focus:ring-primary"
+              />
+            </div>
+
+            {item.isBrilink && (
+              <div className="flex flex-col gap-gutter-xs">
+                <label
+                  htmlFor="edit-riwayat-fee"
+                  className="font-label text-label-md text-on-surface"
+                >
+                  Fee / Admin
+                </label>
+                <input
+                  id="edit-riwayat-fee"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={feeInput}
+                  onChange={(event) => setFeeInput(event.target.value)}
+                  className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums focus:border-primary focus:ring-primary"
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col gap-gutter-xs">
@@ -259,7 +314,8 @@ export function DetailRiwayatSheet({
             />
             <div className="flex flex-col gap-gutter-xs">
               <p className="font-title text-title-md text-on-expense-container">
-                {item.title} ({formatSignedAmount(item.amount, item.amountTone)})
+                {item.title} (
+                {formatSignedAmount(item.displayAmount, item.amountTone)})
               </p>
               <p className="font-body text-body-md text-on-expense-container leading-snug">
                 Stok produk dan saldo aset yang terkait dengan transaksi ini

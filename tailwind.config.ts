@@ -3,7 +3,8 @@ import forms from '@tailwindcss/forms';
 
 /**
  * Token Design System WACEL
- * Diekstrak langsung 1:1 dari docs/stitch-reference/html/01-ringkasan/code.html
+ * Nilai light mode 100% identik dengan docs/stitch-reference/html/01-ringkasan/code.html,
+ * memakai CSS variables RGB agar Mode Gelap & modifier opacity (/60, /40) bekerja otomatis.
  */
 const config: Config = {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
@@ -11,41 +12,52 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: '#1D4ED8',
-        'on-primary': '#FFFFFF',
-        'primary-container': '#EFF6FF',
-        'on-primary-container': '#1E3A8A',
-        secondary: '#475569',
-        'on-secondary': '#FFFFFF',
-        'secondary-container': '#E2E8F0',
-        'on-secondary-container': '#1E293B',
-        income: '#15803D',
-        'on-income': '#FFFFFF',
-        'income-container': '#DCFCE7',
-        'on-income-container': '#14532D',
-        expense: '#C81E1E',
-        'on-expense': '#FFFFFF',
-        'expense-container': '#FEE2E2',
-        'on-expense-container': '#7F1D1D',
-        warning: '#B45309',
-        'on-warning': '#FFFFFF',
-        'warning-container': '#FEF3C7',
-        'on-warning-container': '#78350F',
-        error: '#C81E1E',
-        'on-error': '#FFFFFF',
-        'error-container': '#FEE2E2',
-        'on-error-container': '#7F1D1D',
-        background: '#F5F7FA',
-        'on-background': '#0F172A',
-        surface: '#F5F7FA',
-        'surface-container-lowest': '#FFFFFF',
-        'surface-container-low': '#F8FAFC',
-        'surface-container': '#F1F5F9',
-        'surface-container-high': '#E2E8F0',
-        'on-surface': '#0F172A',
-        'on-surface-variant': '#475569',
-        outline: '#637389',
-        'outline-variant': '#E2E8F0',
+        primary: 'rgb(var(--rgb-primary) / <alpha-value>)',
+        'on-primary': 'rgb(var(--rgb-on-primary) / <alpha-value>)',
+        'primary-container': 'rgb(var(--rgb-primary-container) / <alpha-value>)',
+        'on-primary-container':
+          'rgb(var(--rgb-on-primary-container) / <alpha-value>)',
+        secondary: 'rgb(var(--rgb-secondary) / <alpha-value>)',
+        'on-secondary': 'rgb(var(--rgb-on-secondary) / <alpha-value>)',
+        'secondary-container':
+          'rgb(var(--rgb-secondary-container) / <alpha-value>)',
+        'on-secondary-container':
+          'rgb(var(--rgb-on-secondary-container) / <alpha-value>)',
+        income: 'rgb(var(--rgb-income) / <alpha-value>)',
+        'on-income': 'rgb(var(--rgb-on-income) / <alpha-value>)',
+        'income-container': 'rgb(var(--rgb-income-container) / <alpha-value>)',
+        'on-income-container':
+          'rgb(var(--rgb-on-income-container) / <alpha-value>)',
+        expense: 'rgb(var(--rgb-expense) / <alpha-value>)',
+        'on-expense': 'rgb(var(--rgb-on-expense) / <alpha-value>)',
+        'expense-container': 'rgb(var(--rgb-expense-container) / <alpha-value>)',
+        'on-expense-container':
+          'rgb(var(--rgb-on-expense-container) / <alpha-value>)',
+        warning: 'rgb(var(--rgb-warning) / <alpha-value>)',
+        'on-warning': 'rgb(var(--rgb-on-warning) / <alpha-value>)',
+        'warning-container': 'rgb(var(--rgb-warning-container) / <alpha-value>)',
+        'on-warning-container':
+          'rgb(var(--rgb-on-warning-container) / <alpha-value>)',
+        error: 'rgb(var(--rgb-error) / <alpha-value>)',
+        'on-error': 'rgb(var(--rgb-on-error) / <alpha-value>)',
+        'error-container': 'rgb(var(--rgb-error-container) / <alpha-value>)',
+        'on-error-container':
+          'rgb(var(--rgb-on-error-container) / <alpha-value>)',
+        background: 'rgb(var(--rgb-background) / <alpha-value>)',
+        'on-background': 'rgb(var(--rgb-on-background) / <alpha-value>)',
+        surface: 'rgb(var(--rgb-surface) / <alpha-value>)',
+        'surface-container-lowest':
+          'rgb(var(--rgb-surface-container-lowest) / <alpha-value>)',
+        'surface-container-low':
+          'rgb(var(--rgb-surface-container-low) / <alpha-value>)',
+        'surface-container': 'rgb(var(--rgb-surface-container) / <alpha-value>)',
+        'surface-container-high':
+          'rgb(var(--rgb-surface-container-high) / <alpha-value>)',
+        'on-surface': 'rgb(var(--rgb-on-surface) / <alpha-value>)',
+        'on-surface-variant':
+          'rgb(var(--rgb-on-surface-variant) / <alpha-value>)',
+        outline: 'rgb(var(--rgb-outline) / <alpha-value>)',
+        'outline-variant': 'rgb(var(--rgb-outline-variant) / <alpha-value>)',
       },
       borderRadius: {
         sm: '8px',
@@ -80,48 +92,48 @@ const config: Config = {
       },
       fontSize: {
         'display-lg': [
-          '36px',
-          { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' },
+          '2.25rem',
+          { lineHeight: '2.75rem', letterSpacing: '-0.5px', fontWeight: '700' },
         ],
         'display-lg-mobile': [
-          '28px',
-          { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' },
+          '1.75rem',
+          { lineHeight: '2.125rem', letterSpacing: '-0.5px', fontWeight: '700' },
         ],
         'headline-lg': [
-          '22px',
-          { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' },
+          '1.375rem',
+          { lineHeight: '1.75rem', letterSpacing: '-0.25px', fontWeight: '700' },
         ],
         'headline-md': [
-          '18px',
-          { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' },
+          '1.125rem',
+          { lineHeight: '1.5rem', letterSpacing: '-0.15px', fontWeight: '700' },
         ],
         'title-lg': [
-          '16px',
-          { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' },
+          '1rem',
+          { lineHeight: '1.375rem', letterSpacing: '0px', fontWeight: '600' },
         ],
         'title-md': [
-          '15px',
-          { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' },
+          '0.9375rem',
+          { lineHeight: '1.25rem', letterSpacing: '0px', fontWeight: '600' },
         ],
         'body-lg': [
-          '15px',
-          { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' },
+          '0.9375rem',
+          { lineHeight: '1.375rem', letterSpacing: '0px', fontWeight: '400' },
         ],
         'body-md': [
-          '14px',
-          { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' },
+          '0.875rem',
+          { lineHeight: '1.25rem', letterSpacing: '0px', fontWeight: '400' },
         ],
         'label-lg': [
-          '14px',
-          { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' },
+          '0.875rem',
+          { lineHeight: '1.125rem', letterSpacing: '0px', fontWeight: '600' },
         ],
         'label-md': [
-          '12px',
-          { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' },
+          '0.75rem',
+          { lineHeight: '1rem', letterSpacing: '0.1px', fontWeight: '600' },
         ],
         'label-sm': [
-          '12px',
-          { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' },
+          '0.75rem',
+          { lineHeight: '1rem', letterSpacing: '0.2px', fontWeight: '600' },
         ],
       },
       transitionDuration: {

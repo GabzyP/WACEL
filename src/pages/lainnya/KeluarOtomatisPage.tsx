@@ -1,23 +1,30 @@
-import { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { ToastNotice } from '@/components/ui/ToastNotice';
+import { db } from '@/db';
 import { useToast } from '@/lib/useToast';
+import { updateAutoLockMinutes } from '@/services';
 
-type AutoLockOption = '5' | '15' | '30' | 'never';
+type AutoLockValue = 5 | 15 | 30 | null;
 
-const LOCK_OPTIONS: readonly { value: AutoLockOption; label: string }[] = [
-  { value: '5', label: 'Setelah 5 menit' },
-  { value: '15', label: 'Setelah 15 menit' },
-  { value: '30', label: 'Setelah 30 menit' },
-  { value: 'never', label: 'Jangan keluar otomatis' },
+const LOCK_OPTIONS: readonly { value: AutoLockValue; label: string }[] = [
+  { value: 5, label: 'Setelah 5 menit' },
+  { value: 15, label: 'Setelah 15 menit' },
+  { value: 30, label: 'Setelah 30 menit' },
+  { value: null, label: 'Jangan keluar otomatis' },
 ];
 
 export function KeluarOtomatisPage() {
-  const [selected, setSelected] = useState<AutoLockOption>('15');
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
   const { toastMessage, showToast } = useToast();
 
-  const handleSelect = (option: { value: AutoLockOption; label: string }) => {
-    setSelected(option.value);
+  const currentValue: AutoLockValue = settings ? settings.autoLockMinutes : 15;
+
+  const handleSelect = async (option: {
+    value: AutoLockValue;
+    label: string;
+  }) => {
+    await updateAutoLockMinutes(option.value);
     showToast(`Keluar otomatis diatur: ${option.label}`);
   };
 
@@ -40,10 +47,10 @@ export function KeluarOtomatisPage() {
             className="divide-y divide-outline-variant"
           >
             {LOCK_OPTIONS.map((option) => {
-              const isSelected = selected === option.value;
+              const isSelected = currentValue === option.value;
               return (
                 <label
-                  key={option.value}
+                  key={String(option.value)}
                   className={[
                     'px-gutter-lg py-gutter-md min-h-[60px] flex items-center justify-between gap-gutter-md cursor-pointer transition-colors duration-state-change',
                     isSelected
@@ -62,7 +69,7 @@ export function KeluarOtomatisPage() {
                   <input
                     type="radio"
                     name="auto-lock"
-                    value={option.value}
+                    value={String(option.value ?? 'never')}
                     checked={isSelected}
                     onChange={() => handleSelect(option)}
                     className="w-5 h-5 text-primary border-outline-variant focus:ring-primary"

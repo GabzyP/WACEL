@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import type { AssetId, KueProductMock } from '@/data/mockData';
+import type { AssetId, ProductRecord } from '@/db/schema';
 import { formatRupiah } from '@/lib/format';
 
 export interface PesananKuePayload {
-  kue: KueProductMock;
+  kue: ProductRecord;
   customerName: string;
   quantity: number;
   pickupDate: string;
@@ -16,7 +16,7 @@ export interface PesananKuePayload {
 
 export interface PesananKueSheetProps {
   open: boolean;
-  kue: KueProductMock | null;
+  kue: ProductRecord | null;
   onClose: () => void;
   onSave: (payload: PesananKuePayload) => void;
 }

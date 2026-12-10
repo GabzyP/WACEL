@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import {
   CheckCircle2,
   ChevronLeft,
@@ -11,15 +12,95 @@ import {
 } from 'lucide-react';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { ToastNotice } from '@/components/ui/ToastNotice';
+import { db } from '@/db';
+import {
+  formatMonthYear,
+  formatShortDate,
+  formatTimeHHMM,
+} from '@/lib/format';
 import { useToast } from '@/lib/useToast';
-
-const MONTHS = ['Oktober 2026', 'November 2026', 'Desember 2026'] as const;
+import {
+  downloadBackupFile,
+  exportReportPdf,
+  exportTransactionsCsv,
+  getEndOfDayMs,
+  getStartOfDayMs,
+  restoreBackupJson,
+} from '@/services';
 
 export function EksporCadanganPage() {
-  const [monthIdx, setMonthIdx] = useState(2);
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
+  const transactions = useLiveQuery(
+    () => db.transactions.orderBy('timestamp').reverse().toArray(),
+    [],
+    [],
+  );
+
+  const [monthOffset, setMonthOffset] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { toastMessage, showToast } = useToast();
 
-  const currentMonth = MONTHS[monthIdx];
+  const monthRange = useMemo(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + monthOffset + 1, 0);
+    return {
+      startMs: getStartOfDayMs(start),
+      endMs: getEndOfDayMs(end),
+      label: formatMonthYear(start),
+    };
+  }, [monthOffset]);
+
+  const monthTransactions = useMemo(
+    () =>
+      transactions.filter(
+        (tx) =>
+          tx.timestamp >= monthRange.startMs && tx.timestamp <= monthRange.endMs,
+      ),
+    [transactions, monthRange.startMs, monthRange.endMs],
+  );
+
+  const lastBackupLabel = useMemo(() => {
+    if (!settings?.lastBackupAt) return 'Belum pernah dicadangkan';
+    const d = new Date(settings.lastBackupAt);
+    if (Number.isNaN(d.getTime())) return 'Belum pernah dicadangkan';
+    return `${formatShortDate(d)}, ${formatTimeHHMM(d.getTime())}`;
+  }, [settings?.lastBackupAt]);
+
+  const handleBackupNow = async () => {
+    const fileName = await downloadBackupFile();
+    showToast(`Cadangan tersimpan: ${fileName}`);
+  };
+
+  const handleRestoreFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      await restoreBackupJson(text);
+      showToast('Data berhasil dipulihkan dari file cadangan');
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Gagal memulihkan file cadangan',
+      );
+    }
+  };
+
+  const handleExportPdf = () => {
+    const fileName = exportReportPdf({
+      businessName: settings?.businessName ?? 'Warung WACEL Siti',
+      periodLabel: monthRange.label,
+      transactions: monthTransactions,
+    });
+    showToast(`PDF diunduh: ${fileName}`);
+  };
+
+  const handleExportCsv = () => {
+    const fileName = exportTransactionsCsv(monthTransactions, monthRange.label);
+    showToast(`CSV/Excel diunduh: ${fileName}`);
+  };
 
   return (
     <SubPageLayout
@@ -27,6 +108,14 @@ export function EksporCadanganPage() {
       mainClassName="pt-gutter-lg gap-section"
     >
       <ToastNotice message={toastMessage} />
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".json,application/json"
+        onChange={handleRestoreFile}
+        className="sr-only"
+      />
 
       {/* Offline-First Status Card */}
       <section aria-label="Status Penyimpanan Offline">
@@ -46,7 +135,7 @@ export function EksporCadanganPage() {
             internet.
           </p>
           <p className="font-label text-label-md text-on-surface-variant tabular-nums">
-            Cadangan terakhir: Hari ini, 09.00
+            Cadangan terakhir: {lastBackupLabel}
           </p>
         </div>
       </section>
@@ -63,9 +152,7 @@ export function EksporCadanganPage() {
         <div className="flex flex-col gap-gutter-sm">
           <button
             type="button"
-            onClick={() =>
-              showToast('File cadangan JSON WACEL disiapkan (simulasi)')
-            }
+            onClick={handleBackupNow}
             className="w-full text-left bg-surface-container-lowest rounded-lg p-gutter-lg shadow-card border border-outline-variant/60 hover:border-primary/40 active:scale-[0.99] transition-transform duration-state-change flex items-center justify-between gap-gutter-md"
           >
             <div className="flex items-center gap-gutter-md min-w-0">
@@ -81,7 +168,7 @@ export function EksporCadanganPage() {
                   Buat Cadangan Sekarang
                 </p>
                 <p className="font-body text-body-md text-on-surface-variant">
-                  Simpan file cadangan lokal ke HP
+                  Simpan file cadangan lokal (.json) ke HP
                 </p>
               </div>
             </div>
@@ -94,9 +181,7 @@ export function EksporCadanganPage() {
 
           <button
             type="button"
-            onClick={() =>
-              showToast('Pilih file cadangan JSON untuk dipulihkan (simulasi)')
-            }
+            onClick={() => fileInputRef.current?.click()}
             className="w-full text-left bg-surface-container-lowest rounded-lg p-gutter-lg shadow-card border border-outline-variant/60 hover:border-primary/40 active:scale-[0.99] transition-transform duration-state-change flex items-center justify-between gap-gutter-md"
           >
             <div className="flex items-center gap-gutter-md min-w-0">
@@ -108,7 +193,7 @@ export function EksporCadanganPage() {
                   Pulihkan Data dari File
                 </p>
                 <p className="font-body text-body-md text-on-surface-variant">
-                  Kembalikan data dari file cadangan
+                  Kembalikan data dari file cadangan (.json)
                 </p>
               </div>
             </div>
@@ -135,20 +220,19 @@ export function EksporCadanganPage() {
           <button
             type="button"
             aria-label="Bulan sebelumnya"
-            disabled={monthIdx === 0}
-            onClick={() => setMonthIdx((i) => Math.max(0, i - 1))}
-            className="w-11 h-11 rounded-sm text-on-surface-variant hover:bg-surface-container disabled:opacity-40 inline-flex items-center justify-center"
+            onClick={() => setMonthOffset((prev) => prev - 1)}
+            className="w-11 h-11 rounded-sm text-on-surface-variant hover:bg-surface-container inline-flex items-center justify-center"
           >
             <ChevronLeft className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
           </button>
           <span className="font-title text-title-md text-on-surface">
-            {currentMonth}
+            {monthRange.label}
           </span>
           <button
             type="button"
             aria-label="Bulan berikutnya"
-            disabled={monthIdx === MONTHS.length - 1}
-            onClick={() => setMonthIdx((i) => Math.min(MONTHS.length - 1, i + 1))}
+            disabled={monthOffset >= 0}
+            onClick={() => setMonthOffset((prev) => Math.min(0, prev + 1))}
             className="w-11 h-11 rounded-sm text-on-surface-variant hover:bg-surface-container disabled:opacity-40 inline-flex items-center justify-center"
           >
             <ChevronRight className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
@@ -158,9 +242,7 @@ export function EksporCadanganPage() {
         <div className="flex flex-col gap-gutter-sm">
           <button
             type="button"
-            onClick={() =>
-              showToast(`Unduh Laporan PDF ${currentMonth} (simulasi)`)
-            }
+            onClick={handleExportPdf}
             className="w-full text-left bg-surface-container-lowest rounded-lg p-gutter-lg shadow-card border border-outline-variant/60 hover:border-primary/40 active:scale-[0.99] transition-transform duration-state-change flex items-center justify-between gap-gutter-md"
           >
             <div className="flex items-center gap-gutter-md min-w-0">
@@ -172,7 +254,8 @@ export function EksporCadanganPage() {
                   Unduh Laporan PDF
                 </p>
                 <p className="font-body text-body-md text-on-surface-variant">
-                  Ringkasan laba rugi siap cetak
+                  Ringkasan laba rugi siap cetak ({monthTransactions.length}{' '}
+                  transaksi)
                 </p>
               </div>
             </div>
@@ -185,9 +268,7 @@ export function EksporCadanganPage() {
 
           <button
             type="button"
-            onClick={() =>
-              showToast(`Unduh Excel / CSV ${currentMonth} (simulasi)`)
-            }
+            onClick={handleExportCsv}
             className="w-full text-left bg-surface-container-lowest rounded-lg p-gutter-lg shadow-card border border-outline-variant/60 hover:border-primary/40 active:scale-[0.99] transition-transform duration-state-change flex items-center justify-between gap-gutter-md"
           >
             <div className="flex items-center gap-gutter-md min-w-0">

@@ -1,18 +1,51 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { Camera } from 'lucide-react';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { ToastNotice } from '@/components/ui/ToastNotice';
+import { db } from '@/db';
 import { getAvatarInitial } from '@/lib/format';
 import { useToast } from '@/lib/useToast';
+import { updateProfileSettings } from '@/services';
 
 export function ProfilSayaPage() {
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
+
   const [fullName, setFullName] = useState('Ibu Siti Aminah');
   const [phone, setPhone] = useState('0812-3456-7890');
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
+  const [initialized, setInitialized] = useState(false);
   const { toastMessage, showToast } = useToast();
 
-  const handleSubmit = (event: FormEvent) => {
+  useEffect(() => {
+    if (settings && !initialized) {
+      setFullName(settings.ownerName);
+      setPhone(settings.phone);
+      setAvatarUrl(settings.avatarUrl);
+      setInitialized(true);
+    }
+  }, [settings, initialized]);
+
+  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setAvatarUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    showToast('Profil saya disimpan (simulasi)');
+    await updateProfileSettings({
+      ownerName: fullName,
+      phone,
+      avatarUrl,
+    });
+    showToast('Profil saya berhasil disimpan');
   };
 
   return (
@@ -25,17 +58,29 @@ export function ProfilSayaPage() {
         className="flex flex-col items-center gap-gutter-sm"
       >
         <div className="relative inline-block">
-          <div className="w-24 h-24 rounded-full bg-primary text-on-primary flex items-center justify-center font-display text-display-lg shadow-hero-primary select-none">
-            {getAvatarInitial(fullName)}
-          </div>
-          <button
-            type="button"
-            onClick={() => showToast('Pilih foto profil dari galeri (simulasi)')}
+          {avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt={fullName}
+              className="w-24 h-24 rounded-full object-cover shadow-hero-primary border-2 border-primary"
+            />
+          ) : (
+            <div className="w-24 h-24 rounded-full bg-primary text-on-primary flex items-center justify-center font-display text-display-lg shadow-hero-primary select-none">
+              {getAvatarInitial(fullName)}
+            </div>
+          )}
+          <label
             aria-label="Ubah foto profil"
-            className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-surface-container-lowest text-primary border border-outline-variant shadow-sm hover:bg-primary-container active:scale-95 transition-transform duration-state-change inline-flex items-center justify-center"
+            className="cursor-pointer absolute bottom-0 right-0 w-9 h-9 rounded-full bg-surface-container-lowest text-primary border border-outline-variant shadow-sm hover:bg-primary-container active:scale-95 transition-transform duration-state-change inline-flex items-center justify-center"
           >
             <Camera className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-          </button>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoChange}
+              className="sr-only"
+            />
+          </label>
         </div>
         <p className="font-label text-label-md text-on-surface-variant">
           Ketuk ikon kamera untuk ganti foto

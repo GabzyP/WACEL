@@ -1,90 +1,43 @@
 import { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { AlertTriangle, Info, Pencil } from 'lucide-react';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { MediaThumb } from '@/components/ui/MediaThumb';
 import { ToastNotice } from '@/components/ui/ToastNotice';
-import { ASSET_CARDS_MOCK, type AssetId } from '@/data/mockData';
+import { db, type AssetRecord } from '@/db';
 import { formatRupiah } from '@/lib/format';
 import { useToast } from '@/lib/useToast';
-
-interface ManagedAsset {
-  id: AssetId;
-  name: string;
-  subtitle: string;
-  maskedAccount: string;
-  hasMaskedAccount: boolean;
-  initialBalance: number;
-  imageUrl: string;
-}
-
-const INITIAL_ASSETS: ManagedAsset[] = [
-  {
-    id: 'cash',
-    name: 'Cash',
-    subtitle: 'Uang tunai di laci',
-    maskedAccount: '',
-    hasMaskedAccount: false,
-    initialBalance: 3040000,
-    imageUrl: ASSET_CARDS_MOCK[0].imageUrl,
-  },
-  {
-    id: 'bri',
-    name: 'BRI',
-    subtitle: 'BRI ••••1234',
-    maskedAccount: 'BRI ••••1234',
-    hasMaskedAccount: true,
-    initialBalance: 13200000,
-    imageUrl: ASSET_CARDS_MOCK[1].imageUrl,
-  },
-  {
-    id: 'jolona',
-    name: 'JOLONA',
-    subtitle: 'Saldo aplikasi pulsa',
-    maskedAccount: '',
-    hasMaskedAccount: false,
-    initialBalance: 2225000,
-    imageUrl: ASSET_CARDS_MOCK[2].imageUrl,
-  },
-];
+import { updateAssetConfig } from '@/services';
 
 export function KelolaAsetPage() {
-  const [assets, setAssets] = useState<ManagedAsset[]>(INITIAL_ASSETS);
-  const [editingAsset, setEditingAsset] = useState<ManagedAsset | null>(null);
+  const assets = useLiveQuery(() => db.assets.orderBy('order').toArray(), [], []);
+
+  const [editingAsset, setEditingAsset] = useState<AssetRecord | null>(null);
   const [formName, setFormName] = useState('');
   const [formMasked, setFormMasked] = useState('');
   const [formInitial, setFormInitial] = useState('');
   const { toastMessage, showToast } = useToast();
 
-  const openEdit = (asset: ManagedAsset) => {
+  const openEdit = (asset: AssetRecord) => {
     setEditingAsset(asset);
     setFormName(asset.name);
     setFormMasked(asset.maskedAccount);
     setFormInitial(String(asset.initialBalance));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!editingAsset) return;
     const parsedInitial = Math.max(0, Number(formInitial) || 0);
-    setAssets((prev) =>
-      prev.map((item) =>
-        item.id === editingAsset.id
-          ? {
-              ...item,
-              name: formName.trim() || item.name,
-              maskedAccount: item.hasMaskedAccount
-                ? formMasked.trim() || item.maskedAccount
-                : '',
-              subtitle: item.hasMaskedAccount
-                ? formMasked.trim() || item.maskedAccount
-                : item.subtitle,
-              initialBalance: parsedInitial,
-            }
-          : item,
-      ),
-    );
+
+    await updateAssetConfig(editingAsset.id, {
+      name: formName,
+      maskedAccount: editingAsset.id === 'bri' ? formMasked : undefined,
+      initialBalance: parsedInitial,
+    });
+
     setEditingAsset(null);
-    showToast('Pengaturan aset disimpan (simulasi)');
+    showToast('Aset diperbarui & Total Semua Aset dihitung ulang');
   };
 
   return (
@@ -174,7 +127,7 @@ export function KelolaAsetPage() {
           />
         </div>
 
-        {editingAsset?.hasMaskedAccount && (
+        {editingAsset?.id === 'bri' && (
           <div className="flex flex-col gap-gutter-xs">
             <label
               htmlFor="aset-masked-input"

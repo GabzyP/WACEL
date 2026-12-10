@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import {
   CakeSlice,
   Landmark,
@@ -8,10 +9,12 @@ import {
 } from 'lucide-react';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { ToastNotice } from '@/components/ui/ToastNotice';
+import { db, type ActiveBusinessLines } from '@/db';
 import { useToast } from '@/lib/useToast';
+import { updateBusinessSettings } from '@/services';
 
 interface BusinessLineItem {
-  id: 'sembako' | 'kue' | 'pulsa' | 'brilink';
+  id: keyof ActiveBusinessLines;
   label: string;
   icon: LucideIcon;
 }
@@ -24,24 +27,43 @@ const BUSINESS_LINES: readonly BusinessLineItem[] = [
 ];
 
 export function ProfilUsahaPage() {
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
+
   const [businessName, setBusinessName] = useState('Warung WACEL Siti');
   const [address, setAddress] = useState('Jl. Melati No. 14, Kel. Sukamaju');
   const [openHours, setOpenHours] = useState('06.00 - 21.00');
-  const [activeLines, setActiveLines] = useState<Record<string, boolean>>({
+  const [activeLines, setActiveLines] = useState<ActiveBusinessLines>({
     sembako: true,
     kue: true,
     pulsa: true,
     brilink: true,
   });
+  const [initialized, setInitialized] = useState(false);
   const { toastMessage, showToast } = useToast();
 
-  const handleToggleLine = (id: string) => {
+  useEffect(() => {
+    if (settings && !initialized) {
+      setBusinessName(settings.businessName);
+      setAddress(settings.businessAddress);
+      setOpenHours(settings.openHours);
+      setActiveLines(settings.activeBusinessLines);
+      setInitialized(true);
+    }
+  }, [settings, initialized]);
+
+  const handleToggleLine = (id: keyof ActiveBusinessLines) => {
     setActiveLines((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    showToast('Profil usaha disimpan (simulasi)');
+    await updateBusinessSettings({
+      businessName,
+      businessAddress: address,
+      openHours,
+      activeBusinessLines: activeLines,
+    });
+    showToast('Profil usaha berhasil disimpan');
   };
 
   return (

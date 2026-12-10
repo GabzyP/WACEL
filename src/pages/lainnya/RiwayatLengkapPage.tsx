@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowLeftRight,
+  BookOpen,
   Info,
   Landmark,
   Search,
   Smartphone,
+  Utensils,
 } from 'lucide-react';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import {
@@ -14,158 +17,23 @@ import {
 } from '@/components/sheets';
 import { MediaThumb } from '@/components/ui/MediaThumb';
 import { ToastNotice } from '@/components/ui/ToastNotice';
+import { db, type AssetId, type TransactionRecord } from '@/db';
 import {
-  KUE_PRODUCTS_MOCK,
-  SEMBAKO_PRODUCTS_MOCK,
-  type AmountTone,
-} from '@/data/mockData';
-import { formatRupiah } from '@/lib/format';
+  formatDateGroupHeading,
+  formatTimeHHMM,
+  getTransactionAssetSubtitle,
+  getTransactionDisplayAmount,
+} from '@/lib/format';
 import { useToast } from '@/lib/useToast';
+import {
+  deleteTransaction,
+  editTransaction,
+  getStartOfDayMs,
+} from '@/services';
 
 type DateFilter = 'semua' | 'hari-ini' | 'minggu-ini';
 type TypeFilter = 'semua' | 'sembako' | 'kue' | 'pulsa' | 'brilink' | 'pindah';
-type AssetFilter = 'semua' | 'cash' | 'bri' | 'jolona';
-
-interface FullHistoryRow {
-  id: string;
-  dateBucket: 'hari-ini' | 'minggu-ini';
-  dateHeading: string;
-  type: Exclude<TypeFilter, 'semua'>;
-  assets: ('cash' | 'bri' | 'jolona')[];
-  title: string;
-  time: string;
-  assetLabel: string;
-  amount: number;
-  amountTone: AmountTone;
-  imageUrl?: string;
-  iconType?: 'landmark' | 'transfer' | 'smartphone';
-  fallbackKind?: 'sembako' | 'kue';
-}
-
-const INITIAL_HISTORY: FullHistoryRow[] = [
-  {
-    id: 'hist-1',
-    dateBucket: 'hari-ini',
-    dateHeading: 'Hari Ini — 9 Des 2026',
-    type: 'sembako',
-    assets: ['cash'],
-    title: 'Jual Beras 5 kg & Telur',
-    time: '14:35',
-    assetLabel: 'Cash',
-    amount: 102000,
-    amountTone: 'income',
-    imageUrl: SEMBAKO_PRODUCTS_MOCK[0].imageUrl,
-    fallbackKind: 'sembako',
-  },
-  {
-    id: 'hist-2',
-    dateBucket: 'hari-ini',
-    dateHeading: 'Hari Ini — 9 Des 2026',
-    type: 'brilink',
-    assets: ['bri'],
-    title: 'Transfer BRILink (Pak Hendra)',
-    time: '14:10',
-    assetLabel: 'BRI',
-    amount: 10000,
-    amountTone: 'income',
-    iconType: 'landmark',
-  },
-  {
-    id: 'hist-3',
-    dateBucket: 'hari-ini',
-    dateHeading: 'Hari Ini — 9 Des 2026',
-    type: 'pindah',
-    assets: ['bri', 'jolona'],
-    title: 'Pindahkan Saldo ke JOLONA',
-    time: '13:20',
-    assetLabel: 'BRI → JOLONA',
-    amount: 500000,
-    amountTone: 'neutral',
-    iconType: 'transfer',
-  },
-  {
-    id: 'hist-4',
-    dateBucket: 'hari-ini',
-    dateHeading: 'Hari Ini — 9 Des 2026',
-    type: 'kue',
-    assets: ['cash'],
-    title: 'Lunas Bolu Pandan (2 Loyang)',
-    time: '11:45',
-    assetLabel: 'Cash',
-    amount: 150000,
-    amountTone: 'income',
-    imageUrl: KUE_PRODUCTS_MOCK[0].imageUrl,
-    fallbackKind: 'kue',
-  },
-  {
-    id: 'hist-5',
-    dateBucket: 'hari-ini',
-    dateHeading: 'Hari Ini — 9 Des 2026',
-    type: 'sembako',
-    assets: ['cash'],
-    title: 'Kulakan Minyak & Gula 1 Dus',
-    time: '10:15',
-    assetLabel: 'Cash',
-    amount: -465000,
-    amountTone: 'expense',
-    imageUrl: SEMBAKO_PRODUCTS_MOCK[1].imageUrl,
-    fallbackKind: 'sembako',
-  },
-  {
-    id: 'hist-6',
-    dateBucket: 'hari-ini',
-    dateHeading: 'Hari Ini — 9 Des 2026',
-    type: 'pulsa',
-    assets: ['jolona'],
-    title: 'Token PLN 50rb (Bu Rina)',
-    time: '09:05',
-    assetLabel: 'JOLONA',
-    amount: 52500,
-    amountTone: 'income',
-    iconType: 'smartphone',
-  },
-  {
-    id: 'hist-7',
-    dateBucket: 'minggu-ini',
-    dateHeading: 'Kemarin — 8 Des 2026',
-    type: 'kue',
-    assets: ['cash'],
-    title: 'Pesanan Risoles Mayo (2 Box)',
-    time: '16:20',
-    assetLabel: 'Cash',
-    amount: 70000,
-    amountTone: 'income',
-    imageUrl: KUE_PRODUCTS_MOCK[1].imageUrl,
-    fallbackKind: 'kue',
-  },
-  {
-    id: 'hist-8',
-    dateBucket: 'minggu-ini',
-    dateHeading: 'Kemarin — 8 Des 2026',
-    type: 'brilink',
-    assets: ['bri'],
-    title: 'Tarik Tunai BRILink (Pak Budi)',
-    time: '14:05',
-    assetLabel: 'BRI',
-    amount: 5000,
-    amountTone: 'income',
-    iconType: 'landmark',
-  },
-  {
-    id: 'hist-9',
-    dateBucket: 'minggu-ini',
-    dateHeading: 'Kemarin — 8 Des 2026',
-    type: 'sembako',
-    assets: ['cash'],
-    title: 'Jual Gas Elpiji 3 kg (2 Tabung)',
-    time: '10:40',
-    assetLabel: 'Cash',
-    amount: 42000,
-    amountTone: 'income',
-    imageUrl: SEMBAKO_PRODUCTS_MOCK[2].imageUrl,
-    fallbackKind: 'sembako',
-  },
-];
+type AssetFilter = 'semua' | AssetId;
 
 const DATE_CHIPS: readonly { id: DateFilter; label: string }[] = [
   { id: 'semua', label: 'Semua Tanggal' },
@@ -189,105 +57,159 @@ const ASSET_CHIPS: readonly { id: AssetFilter; label: string }[] = [
   { id: 'jolona', label: 'JOLONA' },
 ];
 
-function formatRowAmount(row: FullHistoryRow): string {
-  if (row.amountTone === 'income') return `+${formatRupiah(Math.abs(row.amount))}`;
-  if (row.amountTone === 'expense') return `-${formatRupiah(Math.abs(row.amount))}`;
-  return formatRupiah(Math.abs(row.amount));
+function matchesTypeFilter(tx: TransactionRecord, filter: TypeFilter): boolean {
+  if (filter === 'semua') return true;
+  if (filter === 'pindah') return tx.type === 'transfer_asset';
+  return tx.businessLine === filter;
 }
 
-function RowAvatar({ row }: { row: FullHistoryRow }) {
-  if (row.imageUrl) {
+function RowAvatar({ tx }: { tx: TransactionRecord }) {
+  if (
+    tx.imageUrl ||
+    tx.type === 'sale_sembako' ||
+    tx.type === 'stock_in' ||
+    tx.type === 'cake_order'
+  ) {
     return (
       <MediaThumb
-        src={row.imageUrl}
-        alt={row.title}
-        fallbackKind={row.fallbackKind ?? 'sembako'}
+        src={tx.imageUrl}
+        alt={tx.title}
+        fallbackKind={tx.type === 'cake_order' ? 'kue' : 'sembako'}
         className="w-10 h-10 rounded-full border border-outline-variant/60 shrink-0"
         iconClassName="w-5 h-5"
       />
     );
   }
-  if (row.iconType === 'transfer') {
+  if (tx.type === 'transfer_asset') {
     return (
       <div className="w-10 h-10 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0">
         <ArrowLeftRight className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
       </div>
     );
   }
-  if (row.iconType === 'smartphone') {
+  if (tx.type === 'pulsa') {
     return (
       <div className="w-10 h-10 rounded-full bg-income-container text-on-income-container flex items-center justify-center shrink-0">
         <Smartphone className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
       </div>
     );
   }
+  if (tx.type === 'brilink') {
+    return (
+      <div className="w-10 h-10 rounded-full bg-income-container text-on-income-container flex items-center justify-center shrink-0">
+        <Landmark className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
+      </div>
+    );
+  }
+  if (tx.type === 'debt_payment') {
+    return (
+      <div
+        className={[
+          'w-10 h-10 rounded-full flex items-center justify-center shrink-0',
+          tx.incomeImpact > 0
+            ? 'bg-income-container text-on-income-container'
+            : 'bg-expense-container text-on-expense-container',
+        ].join(' ')}
+      >
+        <BookOpen className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
+      </div>
+    );
+  }
   return (
-    <div className="w-10 h-10 rounded-full bg-income-container text-on-income-container flex items-center justify-center shrink-0">
-      <Landmark className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
+    <div
+      className={[
+        'w-10 h-10 rounded-full flex items-center justify-center shrink-0',
+        tx.cashDirection === 'income'
+          ? 'bg-income-container text-on-income-container'
+          : 'bg-expense-container text-on-expense-container',
+      ].join(' ')}
+    >
+      <Utensils className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
     </div>
   );
 }
 
 export function RiwayatLengkapPage() {
-  const [rows, setRows] = useState<FullHistoryRow[]>(INITIAL_HISTORY);
+  const transactions = useLiveQuery(
+    () => db.transactions.orderBy('timestamp').reverse().toArray(),
+    [],
+    [],
+  );
+
   const [query, setQuery] = useState('');
   const [dateFilter, setDateFilter] = useState<DateFilter>('semua');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('semua');
   const [assetFilter, setAssetFilter] = useState<AssetFilter>('semua');
-  const [selectedRow, setSelectedRow] = useState<FullHistoryRow | null>(null);
+  const [selectedTx, setSelectedTx] = useState<TransactionRecord | null>(null);
   const { toastMessage, showToast } = useToast();
 
   const normalizedQuery = query.trim().toLowerCase();
 
   const groupedRows = useMemo(() => {
-    const filtered = rows.filter((row) => {
+    const startOfToday = getStartOfDayMs(new Date());
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+    const startOfWeek = getStartOfDayMs(sevenDaysAgo);
+
+    const filtered = transactions.filter((tx) => {
       const matchDate =
         dateFilter === 'semua' ||
-        row.dateBucket === dateFilter ||
-        (dateFilter === 'minggu-ini' && row.dateBucket === 'hari-ini');
-      const matchType = typeFilter === 'semua' || row.type === typeFilter;
+        (dateFilter === 'hari-ini' && tx.timestamp >= startOfToday) ||
+        (dateFilter === 'minggu-ini' && tx.timestamp >= startOfWeek);
+
+      const matchType = matchesTypeFilter(tx, typeFilter);
+
       const matchAsset =
-        assetFilter === 'semua' || row.assets.includes(assetFilter);
+        assetFilter === 'semua' || (tx.assetDeltas[assetFilter] ?? 0) !== 0;
+
       const matchQuery =
         !normalizedQuery ||
-        row.title.toLowerCase().includes(normalizedQuery) ||
-        row.assetLabel.toLowerCase().includes(normalizedQuery);
+        tx.title.toLowerCase().includes(normalizedQuery) ||
+        tx.note.toLowerCase().includes(normalizedQuery) ||
+        getTransactionAssetSubtitle(tx).toLowerCase().includes(normalizedQuery);
+
       return matchDate && matchType && matchAsset && matchQuery;
     });
 
-    const groups = new Map<string, FullHistoryRow[]>();
-    for (const row of filtered) {
-      const list = groups.get(row.dateHeading) ?? [];
-      list.push(row);
-      groups.set(row.dateHeading, list);
+    const groups = new Map<string, TransactionRecord[]>();
+    for (const tx of filtered) {
+      const heading = formatDateGroupHeading(tx.timestamp);
+      const list = groups.get(heading) ?? [];
+      list.push(tx);
+      groups.set(heading, list);
     }
     return Array.from(groups.entries());
-  }, [rows, dateFilter, typeFilter, assetFilter, normalizedQuery]);
+  }, [transactions, dateFilter, typeFilter, assetFilter, normalizedQuery]);
 
-  const sheetItem: HistorySheetItem | null = selectedRow
-    ? {
-        id: selectedRow.id,
-        title: selectedRow.title,
-        subtitle: `${selectedRow.time} • ${selectedRow.assetLabel}`,
-        amount: selectedRow.amount,
-        amountTone: selectedRow.amountTone,
-      }
-    : null;
+  const sheetItem: HistorySheetItem | null = useMemo(() => {
+    if (!selectedTx) return null;
+    const display = getTransactionDisplayAmount(selectedTx);
+    return {
+      id: selectedTx.id,
+      title: selectedTx.title,
+      subtitle: `${formatTimeHHMM(selectedTx.timestamp)} • ${getTransactionAssetSubtitle(selectedTx)}`,
+      displayAmount: display.amount,
+      amountTone: display.tone,
+      rawAmount: selectedTx.amount,
+      isBrilink: selectedTx.type === 'brilink',
+      fee: selectedTx.fee,
+      note: selectedTx.note,
+    };
+  }, [selectedTx]);
 
-  const handleEditSave = (payload: HistoryEditPayload) => {
-    setRows((prev) =>
-      prev.map((row) =>
-        row.id === payload.id
-          ? { ...row, title: payload.title, amount: payload.amount }
-          : row,
-      ),
-    );
-    showToast('Perubahan riwayat disimpan (simulasi)');
+  const handleEditSave = async (payload: HistoryEditPayload) => {
+    await editTransaction(payload.id, {
+      title: payload.title,
+      amount: payload.amount,
+      fee: payload.fee,
+      note: payload.note,
+    });
+    showToast('Transaksi diperbarui & saldo disesuaikan');
   };
 
-  const handleDeleteConfirm = (id: string) => {
-    setRows((prev) => prev.filter((row) => row.id !== id));
-    showToast('Riwayat transaksi dihapus (simulasi)');
+  const handleDeleteConfirm = async (id: string) => {
+    await deleteTransaction(id);
+    showToast('Transaksi dihapus, stok & saldo dikembalikan');
   };
 
   const chipClass = (active: boolean) =>
@@ -390,29 +312,31 @@ export function RiwayatLengkapPage() {
             </h2>
             <div className="bg-surface-container-lowest rounded-lg shadow-card border border-outline-variant/60 overflow-hidden">
               <ul className="divide-y divide-outline-variant">
-                {items.map((row) => {
+                {items.map((tx) => {
+                  const display = getTransactionDisplayAmount(tx);
                   const amountClass =
-                    row.amountTone === 'income'
+                    display.tone === 'income'
                       ? 'text-income'
-                      : row.amountTone === 'expense'
+                      : display.tone === 'expense'
                         ? 'text-expense'
                         : 'text-on-surface';
 
                   return (
-                    <li key={row.id}>
+                    <li key={tx.id}>
                       <button
                         type="button"
-                        onClick={() => setSelectedRow(row)}
+                        onClick={() => setSelectedTx(tx)}
                         className="w-full text-left px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change"
                       >
                         <div className="flex items-center gap-gutter-md min-w-0">
-                          <RowAvatar row={row} />
+                          <RowAvatar tx={tx} />
                           <div className="min-w-0">
                             <p className="font-title text-title-md text-on-surface text-balance">
-                              {row.title}
+                              {tx.title}
                             </p>
                             <p className="font-body text-body-md text-on-surface-variant">
-                              {row.time} • {row.assetLabel}
+                              {formatTimeHHMM(tx.timestamp)} •{' '}
+                              {getTransactionAssetSubtitle(tx)}
                             </p>
                           </div>
                         </div>
@@ -422,7 +346,7 @@ export function RiwayatLengkapPage() {
                             amountClass,
                           ].join(' ')}
                         >
-                          {formatRowAmount(row)}
+                          {display.formatted}
                         </span>
                       </button>
                     </li>
@@ -438,7 +362,7 @@ export function RiwayatLengkapPage() {
       <DetailRiwayatSheet
         open={sheetItem !== null}
         item={sheetItem}
-        onClose={() => setSelectedRow(null)}
+        onClose={() => setSelectedTx(null)}
         onEditSave={handleEditSave}
         onDeleteConfirm={handleDeleteConfirm}
       />

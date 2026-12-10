@@ -19,8 +19,7 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { ToastNotice } from '@/components/ui/ToastNotice';
-import { useToast } from '@/lib/useToast';
+import { useAppSecurity } from '@/components/security/AppRuntimeProvider';
 
 interface MenuItem {
   id: string;
@@ -165,11 +164,10 @@ const LAINNYA_MENU_GROUPS: readonly MenuGroup[] = [
 ];
 
 export function LainnyaPage() {
-  const { toastMessage, showToast } = useToast();
+  const { lockNow } = useAppSecurity();
 
   return (
     <div className="flex flex-col gap-section">
-      <ToastNotice message={toastMessage} />
 
       {LAINNYA_MENU_GROUPS.map((group) => (
         <section
@@ -215,7 +213,7 @@ export function LainnyaPage() {
       <section aria-label="Keluar Aplikasi">
         <button
           type="button"
-          onClick={() => showToast('Kunci layar / keluar dari sesi (simulasi)')}
+          onClick={lockNow}
           className="w-full min-h-[56px] bg-surface-container-lowest rounded-lg px-gutter-lg py-gutter-md shadow-card border border-outline-variant/60 hover:bg-expense-container/40 active:scale-[0.99] transition-colors duration-state-change flex items-center justify-center gap-gutter-sm text-expense"
         >
           <LogOut className="w-5 h-5" strokeWidth={2} aria-hidden="true" />

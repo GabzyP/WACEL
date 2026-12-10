@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import type { AssetId, SembakoProductMock } from '@/data/mockData';
+import type { AssetId, ProductRecord } from '@/db/schema';
 import { formatRupiah } from '@/lib/format';
 
 export interface SelectedStokItem {
-  product: SembakoProductMock;
+  product: ProductRecord;
   count: number;
 }
 

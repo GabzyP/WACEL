@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import {
   CakeSlice,
   CupSoda,
@@ -13,98 +14,85 @@ import {
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ToastNotice } from '@/components/ui/ToastNotice';
+import { db, type CategoryIconKey, type CategoryRecord, type ProductType } from '@/db';
 import { useToast } from '@/lib/useToast';
+import { createCategory, deleteCategory, updateCategory } from '@/services';
 
-interface CategoryItem {
-  id: string;
-  name: string;
-  productCount: number;
-  icon: LucideIcon;
-  badgeClass: string;
-}
-
-const INITIAL_CATEGORIES: CategoryItem[] = [
-  {
-    id: 'cat-1',
-    name: 'Sembako',
-    productCount: 4,
+const ICON_MAP: Record<
+  CategoryIconKey,
+  { icon: LucideIcon; badgeClass: string }
+> = {
+  'shopping-basket': {
     icon: ShoppingBasket,
     badgeClass: 'bg-primary-container text-primary',
   },
-  {
-    id: 'cat-2',
-    name: 'Kue Pesanan',
-    productCount: 2,
+  'cake-slice': {
     icon: CakeSlice,
     badgeClass: 'bg-warning-container text-on-warning-container',
   },
-  {
-    id: 'cat-3',
-    name: 'Minuman & Es',
-    productCount: 5,
+  'cup-soda': {
     icon: CupSoda,
     badgeClass: 'bg-primary-container text-primary',
   },
-  {
-    id: 'cat-4',
-    name: 'Bumbu Dapur',
-    productCount: 3,
+  leaf: {
     icon: Leaf,
     badgeClass: 'bg-income-container text-on-income-container',
   },
-];
+  tag: {
+    icon: Tag,
+    badgeClass: 'bg-primary-container text-primary',
+  },
+};
 
 export function KelolaKategoriPage() {
-  const [categories, setCategories] =
-    useState<CategoryItem[]>(INITIAL_CATEGORIES);
+  const categories = useLiveQuery(
+    async () => {
+      const list = await db.categories.toArray();
+      return list.sort((a, b) => a.createdAt - b.createdAt);
+    },
+    [],
+    [],
+  );
+  const products = useLiveQuery(() => db.products.toArray(), [], []);
+
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [nameInput, setNameInput] = useState('');
+  const [typeInput, setTypeInput] = useState<ProductType>('sembako');
   const { toastMessage, showToast } = useToast();
 
   const openAddSheet = () => {
     setEditingId(null);
     setNameInput('');
+    setTypeInput('sembako');
     setSheetOpen(true);
   };
 
-  const openEditSheet = (cat: CategoryItem) => {
+  const openEditSheet = (cat: CategoryRecord) => {
     setEditingId(cat.id);
     setNameInput(cat.name);
+    setTypeInput(cat.type);
     setSheetOpen(true);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const trimmed = nameInput.trim();
     if (!trimmed) return;
 
     if (editingId) {
-      setCategories((prev) =>
-        prev.map((cat) =>
-          cat.id === editingId ? { ...cat, name: trimmed } : cat,
-        ),
-      );
-      showToast('Kategori diperbarui (simulasi)');
+      await updateCategory(editingId, { name: trimmed, type: typeInput });
+      showToast('Kategori diperbarui');
     } else {
-      setCategories((prev) => [
-        ...prev,
-        {
-          id: `cat-${Date.now()}`,
-          name: trimmed,
-          productCount: 0,
-          icon: Tag,
-          badgeClass: 'bg-primary-container text-primary',
-        },
-      ]);
-      showToast('Kategori baru ditambahkan (simulasi)');
+      await createCategory({ name: trimmed, type: typeInput, icon: 'tag' });
+      showToast('Kategori baru ditambahkan');
     }
 
     setSheetOpen(false);
   };
 
-  const handleDelete = (cat: CategoryItem) => {
-    setCategories((prev) => prev.filter((item) => item.id !== cat.id));
-    showToast(`Kategori "${cat.name}" dihapus (simulasi)`);
+  const handleDelete = async (cat: CategoryRecord) => {
+    await deleteCategory(cat.id);
+    showToast(`Kategori "${cat.name}" dihapus`);
   };
 
   return (
@@ -133,7 +121,12 @@ export function KelolaKategoriPage() {
       <div className="bg-surface-container-lowest rounded-lg shadow-card border border-outline-variant/60 overflow-hidden">
         <ul className="divide-y divide-outline-variant">
           {categories.map((cat) => {
-            const Icon = cat.icon;
+            const style = ICON_MAP[cat.icon] ?? ICON_MAP.tag;
+            const Icon = style.icon;
+            const productCount = products.filter(
+              (p) => p.categoryId === cat.id,
+            ).length;
+
             return (
               <li
                 key={cat.id}
@@ -143,7 +136,7 @@ export function KelolaKategoriPage() {
                   <div
                     className={[
                       'w-11 h-11 rounded-md flex items-center justify-center shrink-0',
-                      cat.badgeClass,
+                      style.badgeClass,
                     ].join(' ')}
                   >
                     <Icon className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
@@ -153,7 +146,7 @@ export function KelolaKategoriPage() {
                       {cat.name}
                     </p>
                     <p className="font-label text-label-md text-on-surface-variant tabular-nums">
-                      {cat.productCount} produk
+                      {productCount} produk
                     </p>
                   </div>
                 </div>
@@ -203,6 +196,29 @@ export function KelolaKategoriPage() {
             placeholder="Contoh: Jajanan Pasar"
             className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg focus:border-primary focus:ring-primary"
           />
+        </div>
+
+        <div className="flex flex-col gap-gutter-xs">
+          <span className="font-label text-label-md text-on-surface">
+            Grup Etalase
+          </span>
+          <div className="grid grid-cols-2 gap-gutter-sm">
+            {(['sembako', 'kue'] as const).map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => setTypeInput(type)}
+                className={[
+                  'min-h-[44px] rounded-md font-label text-label-md transition-colors duration-state-change',
+                  typeInput === type
+                    ? 'bg-primary text-on-primary'
+                    : 'bg-surface-container text-on-surface',
+                ].join(' ')}
+              >
+                {type === 'sembako' ? 'Sembako' : 'Kue Pesanan'}
+              </button>
+            ))}
+          </div>
         </div>
 
         <button

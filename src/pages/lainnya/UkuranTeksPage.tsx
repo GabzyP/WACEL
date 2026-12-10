@@ -1,29 +1,33 @@
-import { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { CheckCircle2, Circle, Moon } from 'lucide-react';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { MediaThumb } from '@/components/ui/MediaThumb';
 import { ToastNotice } from '@/components/ui/ToastNotice';
 import { SEMBAKO_PRODUCTS_MOCK } from '@/data/mockData';
+import { db } from '@/db';
 import { useToast } from '@/lib/useToast';
+import { updateDisplaySettings } from '@/services';
 
 type TextSizeOption = 'normal' | 'besar';
 
 export function UkuranTeksPage() {
-  const [textSize, setTextSize] = useState<TextSizeOption>('normal');
-  const [darkMode, setDarkMode] = useState(false);
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
   const { toastMessage, showToast } = useToast();
 
-  const handleSizeChange = (size: TextSizeOption) => {
-    setTextSize(size);
+  const textSize: TextSizeOption = settings?.textSize ?? 'normal';
+  const darkMode = settings?.darkMode ?? false;
+
+  const handleSizeChange = async (size: TextSizeOption) => {
+    await updateDisplaySettings({ textSize: size });
     showToast(
-      `Ukuran teks diubah ke ${size === 'normal' ? 'Normal' : 'Besar'} (simulasi)`,
+      `Ukuran teks diubah ke ${size === 'normal' ? 'Normal' : 'Besar'}`,
     );
   };
 
-  const handleDarkModeToggle = () => {
+  const handleDarkModeToggle = async () => {
     const next = !darkMode;
-    setDarkMode(next);
-    showToast(`Mode Gelap ${next ? 'diaktifkan' : 'dinonaktifkan'} (simulasi)`);
+    await updateDisplaySettings({ darkMode: next });
+    showToast(`Mode Gelap ${next ? 'diaktifkan' : 'dinonaktifkan'}`);
   };
 
   return (

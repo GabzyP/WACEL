@@ -3,6 +3,7 @@ import { ShieldCheck } from 'lucide-react';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { ToastNotice } from '@/components/ui/ToastNotice';
 import { useToast } from '@/lib/useToast';
+import { changePin } from '@/services';
 
 export function GantiPinPage() {
   const [currentPin, setCurrentPin] = useState('');
@@ -13,7 +14,7 @@ export function GantiPinPage() {
 
   const handleNumericOnly = (val: string) => val.replace(/\D/g, '').slice(0, 6);
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (currentPin.length < 6 || newPin.length < 6 || confirmPin.length < 6) {
       setErrorText('Semua kolom PIN harus berisi 6 angka.');
@@ -23,11 +24,18 @@ export function GantiPinPage() {
       setErrorText('Konfirmasi PIN baru tidak cocok.');
       return;
     }
+
+    const result = await changePin(currentPin, newPin);
+    if (!result.ok) {
+      setErrorText(result.error ?? 'Gagal mengubah PIN.');
+      return;
+    }
+
     setErrorText(null);
     setCurrentPin('');
     setNewPin('');
     setConfirmPin('');
-    showToast('PIN keamanan berhasil diperbarui (simulasi)');
+    showToast('PIN keamanan berhasil diperbarui');
   };
 
   return (
@@ -43,7 +51,7 @@ export function GantiPinPage() {
         />
         <p className="font-label text-label-md text-on-primary-container">
           Gunakan 6 angka PIN yang mudah Anda ingat tapi sulit ditebak orang
-          lain.
+          lain. (PIN awal bawaan: 123456)
         </p>
       </div>
 

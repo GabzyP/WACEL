@@ -1,73 +1,31 @@
 import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { Plus } from 'lucide-react';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ToastNotice } from '@/components/ui/ToastNotice';
-import { formatRupiah } from '@/lib/format';
+import { db, type AssetId, type DebtRecord, type DebtType } from '@/db';
+import {
+  formatRupiah,
+  formatShortDate,
+  formatShortDayMonth,
+} from '@/lib/format';
 import { useToast } from '@/lib/useToast';
+import { createDebt, recordDebtPayment } from '@/services';
 
-type DebtType = 'piutang' | 'hutang';
-
-interface DebtRecord {
-  id: string;
-  type: DebtType;
-  personName: string;
-  note: string;
-  dateMeta: string;
-  remainingAmount: number;
-  status: 'belum_lunas' | 'lunas';
-}
-
-const INITIAL_DEBTS: DebtRecord[] = [
-  {
-    id: 'debt-1',
-    type: 'piutang',
-    personName: 'Pak Agus',
-    note: 'Kasbon beras & rokok',
-    dateMeta: '07 Des 2026 • Jatuh tempo 14 Des',
-    remainingAmount: 175000,
-    status: 'belum_lunas',
-  },
-  {
-    id: 'debt-2',
-    type: 'piutang',
-    personName: 'Ibu Rina',
-    note: 'Sisa bayar pesanan bolu & token PLN',
-    dateMeta: '05 Des 2026 • Jatuh tempo 12 Des',
-    remainingAmount: 250000,
-    status: 'belum_lunas',
-  },
-  {
-    id: 'debt-3',
-    type: 'piutang',
-    personName: 'Mbak Dewi',
-    note: 'Kasbon minyak goreng & telur',
-    dateMeta: '02 Des 2026 • Dibayar 08 Des',
-    remainingAmount: 0,
-    status: 'lunas',
-  },
-  {
-    id: 'debt-4',
-    type: 'hutang',
-    personName: 'Agen Beras Makmur',
-    note: 'Tempo kulakan 10 karung beras',
-    dateMeta: '04 Des 2026 • Jatuh tempo 18 Des',
-    remainingAmount: 650000,
-    status: 'belum_lunas',
-  },
-  {
-    id: 'debt-5',
-    type: 'hutang',
-    personName: 'Toko Bahan Kue Jaya',
-    note: 'Tepung, keju & mentega pesanan',
-    dateMeta: '06 Des 2026 • Jatuh tempo 15 Des',
-    remainingAmount: 200000,
-    status: 'belum_lunas',
-  },
+const ASSET_OPTIONS: readonly { id: AssetId; label: string }[] = [
+  { id: 'cash', label: 'Cash' },
+  { id: 'bri', label: 'BRI' },
+  { id: 'jolona', label: 'JOLONA' },
 ];
 
 export function HutangPiutangPage() {
-  const [records, setRecords] = useState<DebtRecord[]>(INITIAL_DEBTS);
+  const records = useLiveQuery(
+    () => db.debts.orderBy('createdAt').reverse().toArray(),
+    [],
+    [],
+  );
+
   const [activeTab, setActiveTab] = useState<DebtType>('piutang');
 
   // Sheet 1: + Catat
@@ -75,11 +33,13 @@ export function HutangPiutangPage() {
   const [catatType, setCatatType] = useState<DebtType>('piutang');
   const [catatName, setCatatName] = useState('');
   const [catatNominal, setCatatNominal] = useState('');
+  const [catatDueDate, setCatatDueDate] = useState('');
   const [catatNote, setCatatNote] = useState('');
 
   // Sheet 2: Catat Bayar
   const [payingRecord, setPayingRecord] = useState<DebtRecord | null>(null);
   const [payNominal, setPayNominal] = useState('');
+  const [payAsset, setPayAsset] = useState<AssetId>('cash');
 
   const { toastMessage, showToast } = useToast();
 
@@ -87,8 +47,9 @@ export function HutangPiutangPage() {
     let piutang = 0;
     let hutang = 0;
     for (const item of records) {
-      if (item.type === 'piutang') piutang += item.remainingAmount;
-      else hutang += item.remainingAmount;
+      const remaining = Math.max(0, item.totalAmount - item.paidAmount);
+      if (item.type === 'piutang') piutang += remaining;
+      else hutang += remaining;
     }
     return { piutang, hutang };
   }, [records]);
@@ -102,56 +63,50 @@ export function HutangPiutangPage() {
     setCatatType(activeTab);
     setCatatName('');
     setCatatNominal('');
+    setCatatDueDate('');
     setCatatNote('');
     setCatatOpen(true);
   };
 
-  const handleSaveCatat = () => {
+  const handleSaveCatat = async () => {
     const parsed = Number(catatNominal);
     if (!catatName.trim() || Number.isNaN(parsed) || parsed <= 0) return;
 
-    const newRecord: DebtRecord = {
-      id: `debt-${Date.now()}`,
+    await createDebt({
       type: catatType,
-      personName: catatName.trim(),
-      note: catatNote.trim() || (catatType === 'piutang' ? 'Kasbon warung' : 'Tempo pemasok'),
-      dateMeta: 'Hari ini • Jatuh tempo 7 hari',
-      remainingAmount: parsed,
-      status: 'belum_lunas',
-    };
+      personName: catatName,
+      totalAmount: parsed,
+      dueDate: catatDueDate || null,
+      note: catatNote || (catatType === 'piutang' ? 'Kasbon warung' : 'Tempo pemasok'),
+    });
 
-    setRecords((prev) => [newRecord, ...prev]);
     setActiveTab(catatType);
     setCatatOpen(false);
     showToast(
-      `${catatType === 'piutang' ? 'Piutang' : 'Hutang'} baru dicatat (simulasi)`,
+      `${catatType === 'piutang' ? 'Piutang' : 'Hutang'} baru berhasil dicatat`,
     );
   };
 
   const openBayarSheet = (record: DebtRecord) => {
+    const remaining = Math.max(0, record.totalAmount - record.paidAmount);
     setPayingRecord(record);
-    setPayNominal(String(record.remainingAmount));
+    setPayNominal(String(remaining));
+    setPayAsset('cash');
   };
 
-  const handleSaveBayar = () => {
+  const handleSaveBayar = async () => {
     if (!payingRecord) return;
     const paid = Number(payNominal);
     if (Number.isNaN(paid) || paid <= 0) return;
 
-    const nextRemaining = Math.max(0, payingRecord.remainingAmount - paid);
-    setRecords((prev) =>
-      prev.map((item) =>
-        item.id === payingRecord.id
-          ? {
-              ...item,
-              remainingAmount: nextRemaining,
-              status: nextRemaining === 0 ? 'lunas' : 'belum_lunas',
-            }
-          : item,
-      ),
-    );
+    await recordDebtPayment({
+      debtId: payingRecord.id,
+      amount: paid,
+      assetId: payAsset,
+    });
+
     setPayingRecord(null);
-    showToast(`Pembayaran ${formatRupiah(paid)} dicatat (simulasi)`);
+    showToast(`Pembayaran ${formatRupiah(paid)} tersimpan & saldo aset diperbarui`);
   };
 
   return (
@@ -239,74 +194,95 @@ export function HutangPiutangPage() {
         }
         className="flex flex-col gap-gutter-md"
       >
-        {visibleRecords.map((record) => {
-          const isLunas = record.status === 'lunas';
-          const amountClass = isLunas
-            ? 'text-income'
-            : record.type === 'hutang'
-              ? 'text-expense'
-              : 'text-on-surface';
+        {visibleRecords.length === 0 ? (
+          <div className="bg-surface-container-lowest rounded-lg p-gutter-xl shadow-card border border-outline-variant/60 text-center">
+            <p className="font-body text-body-md text-on-surface-variant">
+              Belum ada catatan {activeTab === 'piutang' ? 'piutang' : 'hutang'}.
+            </p>
+          </div>
+        ) : (
+          visibleRecords.map((record) => {
+            const remainingAmount = Math.max(
+              0,
+              record.totalAmount - record.paidAmount,
+            );
+            const isLunas = record.status === 'lunas' || remainingAmount === 0;
+            const amountClass = isLunas
+              ? 'text-income'
+              : record.type === 'hutang'
+                ? 'text-expense'
+                : 'text-on-surface';
 
-          return (
-            <article
-              key={record.id}
-              className="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-card border border-outline-variant/60 flex flex-col gap-gutter-md"
-            >
-              <div className="flex items-start justify-between gap-gutter-md">
-                <div className="min-w-0">
-                  <h2 className="font-title text-title-lg text-on-surface">
-                    {record.personName}
-                  </h2>
-                  <p className="font-body text-body-md text-on-surface-variant mt-gutter-xs text-balance">
-                    {record.note}
-                  </p>
-                  <p className="font-label text-label-sm text-on-surface-variant mt-gutter-xs tabular-nums">
-                    {record.dateMeta}
-                  </p>
-                </div>
-                <span
-                  className={[
-                    'inline-block px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm shrink-0',
-                    isLunas
-                      ? 'bg-income-container text-on-income-container'
-                      : 'bg-warning-container text-on-warning-container',
-                  ].join(' ')}
-                >
-                  {isLunas ? 'Lunas' : 'Belum Lunas'}
-                </span>
-              </div>
+            const lastPayment = record.payments[record.payments.length - 1];
+            const dateMeta = isLunas && lastPayment
+              ? `${formatShortDate(record.createdAt)} • Dibayar ${formatShortDayMonth(lastPayment.timestamp)}`
+              : record.dueDate
+                ? `${formatShortDate(record.createdAt)} • Jatuh tempo ${formatShortDayMonth(record.dueDate)}`
+                : formatShortDate(record.createdAt);
 
-              <div className="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
-                <div>
-                  <p className="font-label text-label-sm text-on-surface-variant">
-                    {record.type === 'piutang' ? 'Sisa Tagihan' : 'Sisa Hutang'}
-                  </p>
-                  <p
+            return (
+              <article
+                key={record.id}
+                className="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-card border border-outline-variant/60 flex flex-col gap-gutter-md"
+              >
+                <div className="flex items-start justify-between gap-gutter-md">
+                  <div className="min-w-0">
+                    <h2 className="font-title text-title-lg text-on-surface">
+                      {record.personName}
+                    </h2>
+                    <p className="font-body text-body-md text-on-surface-variant mt-gutter-xs text-balance">
+                      {record.note}
+                    </p>
+                    <p className="font-label text-label-sm text-on-surface-variant mt-gutter-xs tabular-nums">
+                      {dateMeta}
+                    </p>
+                  </div>
+                  <span
                     className={[
-                      'font-headline text-headline-md tabular-nums',
-                      amountClass,
+                      'inline-block px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm shrink-0',
+                      isLunas
+                        ? 'bg-income-container text-on-income-container'
+                        : 'bg-warning-container text-on-warning-container',
                     ].join(' ')}
                   >
-                    {formatRupiah(record.remainingAmount)}
-                  </p>
+                    {isLunas ? 'Lunas' : 'Belum Lunas'}
+                  </span>
                 </div>
-                <button
-                  type="button"
-                  disabled={isLunas}
-                  onClick={() => openBayarSheet(record)}
-                  className={[
-                    'min-h-[44px] px-gutter-lg rounded-md font-label text-label-lg shrink-0 transition-colors duration-state-change',
-                    isLunas
-                      ? 'bg-surface-container text-on-surface-variant cursor-not-allowed'
-                      : 'bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary active:scale-95',
-                  ].join(' ')}
-                >
-                  Catat Bayar
-                </button>
-              </div>
-            </article>
-          );
-        })}
+
+                <div className="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+                  <div>
+                    <p className="font-label text-label-sm text-on-surface-variant">
+                      {record.type === 'piutang'
+                        ? 'Sisa Tagihan'
+                        : 'Sisa Hutang'}
+                    </p>
+                    <p
+                      className={[
+                        'font-headline text-headline-md tabular-nums',
+                        amountClass,
+                      ].join(' ')}
+                    >
+                      {formatRupiah(remainingAmount)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isLunas}
+                    onClick={() => openBayarSheet(record)}
+                    className={[
+                      'min-h-[44px] px-gutter-lg rounded-md font-label text-label-lg shrink-0 transition-colors duration-state-change',
+                      isLunas
+                        ? 'bg-surface-container text-on-surface-variant cursor-not-allowed'
+                        : 'bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary active:scale-95',
+                    ].join(' ')}
+                  >
+                    Catat Bayar
+                  </button>
+                </div>
+              </article>
+            );
+          })
+        )}
       </section>
 
       {/* Bottom Sheet 1: + Catat Hutang / Piutang */}
@@ -359,23 +335,41 @@ export function HutangPiutangPage() {
           />
         </div>
 
-        <div className="flex flex-col gap-gutter-xs">
-          <label
-            htmlFor="catat-nominal"
-            className="font-label text-label-md text-on-surface"
-          >
-            Nominal (Rp)
-          </label>
-          <input
-            id="catat-nominal"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            value={catatNominal}
-            onChange={(event) => setCatatNominal(event.target.value)}
-            placeholder="Contoh: 175000"
-            className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums focus:border-primary focus:ring-primary"
-          />
+        <div className="grid grid-cols-2 gap-gutter-sm">
+          <div className="flex flex-col gap-gutter-xs">
+            <label
+              htmlFor="catat-nominal"
+              className="font-label text-label-md text-on-surface"
+            >
+              Nominal (Rp)
+            </label>
+            <input
+              id="catat-nominal"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              value={catatNominal}
+              onChange={(event) => setCatatNominal(event.target.value)}
+              placeholder="175000"
+              className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums focus:border-primary focus:ring-primary"
+            />
+          </div>
+
+          <div className="flex flex-col gap-gutter-xs">
+            <label
+              htmlFor="catat-jatuh-tempo"
+              className="font-label text-label-md text-on-surface"
+            >
+              Jatuh Tempo
+            </label>
+            <input
+              id="catat-jatuh-tempo"
+              type="date"
+              value={catatDueDate}
+              onChange={(event) => setCatatDueDate(event.target.value)}
+              className="w-full min-h-[48px] px-gutter-md rounded-md bg-surface-container-lowest border border-outline-variant text-body-md tabular-nums focus:border-primary focus:ring-primary"
+            />
+          </div>
         </div>
 
         <div className="flex flex-col gap-gutter-xs">
@@ -411,7 +405,9 @@ export function HutangPiutangPage() {
         title="Catat Pembayaran"
         subtitle={
           payingRecord
-            ? `${payingRecord.personName} • Sisa ${formatRupiah(payingRecord.remainingAmount)}`
+            ? `${payingRecord.personName} • Sisa ${formatRupiah(
+                Math.max(0, payingRecord.totalAmount - payingRecord.paidAmount),
+              )}`
             : undefined
         }
         subtitleClassName="text-on-surface-variant text-body-md font-body"
@@ -433,6 +429,31 @@ export function HutangPiutangPage() {
             placeholder="Masukkan jumlah cicilan atau lunas"
             className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums focus:border-primary focus:ring-primary"
           />
+        </div>
+
+        <div className="flex flex-col gap-gutter-xs">
+          <span className="font-label text-label-md text-on-surface">
+            {payingRecord?.type === 'piutang'
+              ? 'Masuk ke Aset'
+              : 'Bayar dari Aset'}
+          </span>
+          <div className="grid grid-cols-3 gap-gutter-sm">
+            {ASSET_OPTIONS.map((asset) => (
+              <button
+                key={asset.id}
+                type="button"
+                onClick={() => setPayAsset(asset.id)}
+                className={[
+                  'min-h-[44px] rounded-md font-label text-label-md transition-colors duration-state-change',
+                  payAsset === asset.id
+                    ? 'bg-primary text-on-primary'
+                    : 'bg-surface-container text-on-surface',
+                ].join(' ')}
+              >
+                {asset.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <button

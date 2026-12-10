@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { CheckCircle2, Minus, Plus, Search } from 'lucide-react';
 import {
   PesananKueSheet,
@@ -9,14 +11,14 @@ import {
 } from '@/components/sheets';
 import { MediaThumb } from '@/components/ui/MediaThumb';
 import { ToastNotice } from '@/components/ui/ToastNotice';
-import {
-  KUE_PRODUCTS_MOCK,
-  SEMBAKO_PRODUCTS_MOCK,
-  type KueProductMock,
-  type SembakoProductMock,
-} from '@/data/mockData';
+import { db, type ProductRecord } from '@/db';
 import { formatRupiah } from '@/lib/format';
 import { useToast } from '@/lib/useToast';
+import {
+  recordCakeOrder,
+  recordSembakoStockIn,
+  recordSembakoStockOut,
+} from '@/services';
 
 type EtalaseFilter = 'semua' | 'sembako' | 'kue';
 
@@ -26,62 +28,83 @@ const FILTER_TABS: readonly { id: EtalaseFilter; label: string }[] = [
   { id: 'kue', label: 'Kue' },
 ];
 
-function getStockBadge(product: SembakoProductMock) {
-  if (product.stock <= 0) {
+function getStockBadge(product: ProductRecord) {
+  const stock = product.stock ?? 0;
+  if (stock <= 0) {
     return {
       label: 'Habis',
       className: 'bg-expense-container text-on-expense-container',
     };
   }
-  if (product.stock <= product.minStockAlert) {
+  if (stock <= product.minStockAlert) {
     return {
       label: 'Stok menipis',
       className: 'bg-warning-container text-on-warning-container',
     };
   }
   return {
-    label: `Stok: ${product.stock}`,
+    label: `Stok: ${stock}`,
     className: 'bg-surface-container text-on-surface-variant',
   };
 }
 
 export function EtalasePage() {
+  const products = useLiveQuery(
+    async () => {
+      const list = await db.products.toArray();
+      return list.sort((a, b) => a.createdAt - b.createdAt);
+    },
+    [],
+    [],
+  );
+
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<EtalaseFilter>('semua');
   // Negatif = Stok Keluar (penjualan), Positif = Stok Masuk (kulakan)
   const [deltas, setDeltas] = useState<Record<string, number>>({});
   const [confirmSheetOpen, setConfirmSheetOpen] = useState(false);
-  const [selectedKue, setSelectedKue] = useState<KueProductMock | null>(null);
+  const [selectedKue, setSelectedKue] = useState<ProductRecord | null>(null);
   const { toastMessage, showToast } = useToast();
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
+  const sembakoProducts = useMemo(
+    () => products.filter((p) => p.type === 'sembako'),
+    [products],
+  );
+
+  const kueProducts = useMemo(
+    () => products.filter((p) => p.type === 'kue'),
+    [products],
+  );
+
   const filteredSembako = useMemo(() => {
     if (activeFilter === 'kue') return [];
-    return SEMBAKO_PRODUCTS_MOCK.filter(
+    return sembakoProducts.filter(
       (item) =>
         !normalizedQuery ||
         item.name.toLowerCase().includes(normalizedQuery) ||
         item.description.toLowerCase().includes(normalizedQuery),
     );
-  }, [activeFilter, normalizedQuery]);
+  }, [sembakoProducts, activeFilter, normalizedQuery]);
 
   const filteredKue = useMemo(() => {
     if (activeFilter === 'sembako') return [];
-    return KUE_PRODUCTS_MOCK.filter(
+    return kueProducts.filter(
       (item) =>
         !normalizedQuery ||
         item.name.toLowerCase().includes(normalizedQuery) ||
         item.description.toLowerCase().includes(normalizedQuery),
     );
-  }, [activeFilter, normalizedQuery]);
+  }, [kueProducts, activeFilter, normalizedQuery]);
 
-  const stepQty = (product: SembakoProductMock, step: -1 | 1) => {
+  const stepQty = (product: ProductRecord, step: -1 | 1) => {
+    const stock = product.stock ?? 0;
     setDeltas((prev) => {
       const current = prev[product.id] ?? 0;
       let next = current + step;
-      if (step < 0 && product.stock === 0 && next < 0) return prev;
-      if (next < -product.stock) next = -product.stock;
+      if (step < 0 && stock === 0 && next < 0) return prev;
+      if (next < -stock) next = -stock;
 
       const updated = { ...prev };
       if (next === 0) {
@@ -99,7 +122,7 @@ export function EtalasePage() {
     let totalSalesRp = 0;
     let hasPositive = false;
 
-    for (const product of SEMBAKO_PRODUCTS_MOCK) {
+    for (const product of sembakoProducts) {
       const rawDelta = deltas[product.id] ?? 0;
       if (rawDelta !== 0) {
         if (rawDelta > 0) hasPositive = true;
@@ -116,19 +139,55 @@ export function EtalasePage() {
       totalSalesRp,
       mode: (hasPositive ? 'stock_in' : 'stock_out') as 'stock_out' | 'stock_in',
     };
-  }, [deltas]);
+  }, [sembakoProducts, deltas]);
 
-  const handleConfirmStok = (payload: StokConfirmPayload) => {
+  const handleConfirmStok = async (payload: StokConfirmPayload) => {
+    const txItems = payload.items.map(({ product, count }) => ({
+      productId: product.id,
+      productName: product.name,
+      quantity: count,
+      unitPrice: product.price,
+    }));
+    const firstImage = payload.items[0]?.product.imageUrl;
+
+    if (payload.mode === 'stock_out') {
+      await recordSembakoStockOut({
+        items: txItems,
+        assetId: payload.assetId,
+        note: payload.note,
+        imageUrl: firstImage,
+      });
+      showToast(`Stok keluar disimpan (${formatRupiah(payload.totalAmount)})`);
+    } else {
+      await recordSembakoStockIn({
+        items: txItems,
+        totalReceiptAmount: payload.totalAmount,
+        assetId: payload.assetId,
+        note: payload.note,
+        imageUrl: firstImage,
+      });
+      showToast(`Stok masuk disimpan (${formatRupiah(payload.totalAmount)})`);
+    }
+
     setConfirmSheetOpen(false);
     setDeltas({});
-    const label =
-      payload.mode === 'stock_out' ? 'Stok keluar' : 'Stok masuk';
-    showToast(`${label} dicatat (${formatRupiah(payload.totalAmount)})`);
   };
 
-  const handleSaveKueOrder = (payload: PesananKuePayload) => {
+  const handleSaveKueOrder = async (payload: PesananKuePayload) => {
+    await recordCakeOrder({
+      productId: payload.kue.id,
+      productName: payload.kue.name,
+      customerName: payload.customerName,
+      quantity: payload.quantity,
+      pickupDate: payload.pickupDate,
+      totalPrice: payload.totalPrice,
+      dpAmount: payload.dpAmount,
+      receiverAssetId: payload.receiverAsset,
+      note: payload.note,
+      imageUrl: payload.kue.imageUrl,
+    });
     setSelectedKue(null);
-    showToast(`Pesanan ${payload.kue.name} untuk ${payload.customerName} dicatat`);
+    showToast(`Pesanan ${payload.kue.name} untuk ${payload.customerName} disimpan`);
   };
 
   const hasSelection = selectionSummary.totalCount > 0;
@@ -201,9 +260,9 @@ export function EtalasePage() {
           <div className="grid grid-cols-2 gap-gutter-md items-stretch">
             {filteredSembako.map((product) => {
               const badge = getStockBadge(product);
+              const stock = product.stock ?? 0;
               const rawQty = deltas[product.id] ?? 0;
-              const isMinusDisabled =
-                product.stock === 0 || rawQty <= -product.stock;
+              const isMinusDisabled = stock === 0 || rawQty <= -stock;
 
               const qtyColorClass =
                 rawQty < 0
@@ -346,15 +405,26 @@ export function EtalasePage() {
         </section>
       )}
 
-      {/* Empty Search Result */}
+      {/* Empty Search / Catalog Result */}
       {filteredSembako.length === 0 && filteredKue.length === 0 && (
-        <div className="bg-surface-container-lowest rounded-lg p-gutter-xl shadow-card border border-outline-variant/60 text-center flex flex-col gap-gutter-xs">
+        <div className="bg-surface-container-lowest rounded-lg p-gutter-xl shadow-card border border-outline-variant/60 text-center flex flex-col items-center gap-gutter-sm">
           <p className="font-title text-title-md text-on-surface">
-            Produk tidak ditemukan
+            {products.length === 0
+              ? 'Etalase masih kosong'
+              : 'Produk tidak ditemukan'}
           </p>
           <p className="font-body text-body-md text-on-surface-variant">
-            Coba kata kunci lain untuk mencari sembako atau kue pesanan.
+            {products.length === 0
+              ? 'Tambahkan produk sembako atau kue pesanan agar muncul di Etalase.'
+              : 'Coba kata kunci lain atau tambahkan produk baru di Kelola Produk.'}
           </p>
+          <Link
+            to="/lainnya/kelola-produk"
+            className="mt-gutter-xs min-h-[44px] px-gutter-lg rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs"
+          >
+            <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+            <span>Kelola Produk</span>
+          </Link>
         </div>
       )}
 

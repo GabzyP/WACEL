@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import {
   CakeSlice,
   ChevronLeft,
@@ -11,175 +12,31 @@ import {
 } from 'lucide-react';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { ToastNotice } from '@/components/ui/ToastNotice';
-import { formatRupiah } from '@/lib/format';
+import { db, type TransactionRecord } from '@/db';
+import {
+  formatMonthYear,
+  formatRupiah,
+  formatShortDayMonth,
+  formatTanggalHariIni,
+} from '@/lib/format';
 import { useToast } from '@/lib/useToast';
+import {
+  calculateBusinessBreakdown,
+  calculatePeriodSummary,
+  exportReportPdf,
+  getEndOfDayMs,
+  getStartOfDayMs,
+} from '@/services';
 
 type PeriodKey = 'harian' | 'mingguan' | 'bulanan';
 
 interface ChartBarGroup {
   label: string;
+  income: number;
+  expense: number;
   incomeHeightPx: number;
   expenseHeightPx: number;
 }
-
-interface BusinessBreakdown {
-  id: string;
-  name: string;
-  txCount: number;
-  netProfit: number;
-  icon: LucideIcon;
-  badgeClass: string;
-}
-
-interface PeriodReportData {
-  rangeLabel: string;
-  netProfit: number;
-  totalIncome: number;
-  totalExpense: number;
-  bars: ChartBarGroup[];
-  breakdown: BusinessBreakdown[];
-}
-
-const REPORT_DATA: Record<PeriodKey, PeriodReportData> = {
-  harian: {
-    rangeLabel: 'Selasa, 9 Des 2026',
-    netProfit: 485000,
-    totalIncome: 1620000,
-    totalExpense: 1135000,
-    bars: [
-      { label: 'Pagi', incomeHeightPx: 62, expenseHeightPx: 44 },
-      { label: 'Siang', incomeHeightPx: 92, expenseHeightPx: 68 },
-      { label: 'Sore', incomeHeightPx: 74, expenseHeightPx: 36 },
-      { label: 'Malam', incomeHeightPx: 50, expenseHeightPx: 22 },
-    ],
-    breakdown: [
-      {
-        id: 'sembako',
-        name: 'Warung Sembako',
-        txCount: 16,
-        netProfit: 235000,
-        icon: ShoppingBasket,
-        badgeClass: 'bg-primary-container text-primary',
-      },
-      {
-        id: 'kue',
-        name: 'Kue Pesanan',
-        txCount: 2,
-        netProfit: 150000,
-        icon: CakeSlice,
-        badgeClass: 'bg-warning-container text-on-warning-container',
-      },
-      {
-        id: 'pulsa',
-        name: 'Penjualan Pulsa (JOLONA)',
-        txCount: 9,
-        netProfit: 45000,
-        icon: Smartphone,
-        badgeClass: 'bg-primary-container text-primary',
-      },
-      {
-        id: 'brilink',
-        name: 'Agen BRILink',
-        txCount: 7,
-        netProfit: 55000,
-        icon: Landmark,
-        badgeClass: 'bg-income-container text-on-income-container',
-      },
-    ],
-  },
-  mingguan: {
-    rangeLabel: '2 – 9 Des 2026',
-    netProfit: 1920000,
-    totalIncome: 5450000,
-    totalExpense: 3530000,
-    bars: [
-      { label: 'Sen–Sel', incomeHeightPx: 78, expenseHeightPx: 52 },
-      { label: 'Rab–Kam', incomeHeightPx: 96, expenseHeightPx: 64 },
-      { label: 'Jum–Sab', incomeHeightPx: 110, expenseHeightPx: 70 },
-      { label: 'Min', incomeHeightPx: 86, expenseHeightPx: 48 },
-    ],
-    breakdown: [
-      {
-        id: 'sembako',
-        name: 'Warung Sembako',
-        txCount: 44,
-        netProfit: 980000,
-        icon: ShoppingBasket,
-        badgeClass: 'bg-primary-container text-primary',
-      },
-      {
-        id: 'kue',
-        name: 'Kue Pesanan',
-        txCount: 8,
-        netProfit: 520000,
-        icon: CakeSlice,
-        badgeClass: 'bg-warning-container text-on-warning-container',
-      },
-      {
-        id: 'pulsa',
-        name: 'Penjualan Pulsa (JOLONA)',
-        txCount: 27,
-        netProfit: 185000,
-        icon: Smartphone,
-        badgeClass: 'bg-primary-container text-primary',
-      },
-      {
-        id: 'brilink',
-        name: 'Agen BRILink',
-        txCount: 19,
-        netProfit: 235000,
-        icon: Landmark,
-        badgeClass: 'bg-income-container text-on-income-container',
-      },
-    ],
-  },
-  bulanan: {
-    rangeLabel: 'Desember 2026',
-    netProfit: 6840000,
-    totalIncome: 18420000,
-    totalExpense: 11580000,
-    bars: [
-      { label: 'Mgg 1', incomeHeightPx: 84, expenseHeightPx: 56 },
-      { label: 'Mgg 2', incomeHeightPx: 96, expenseHeightPx: 64 },
-      { label: 'Mgg 3', incomeHeightPx: 76, expenseHeightPx: 48 },
-      { label: 'Mgg 4', incomeHeightPx: 108, expenseHeightPx: 64 },
-    ],
-    breakdown: [
-      {
-        id: 'sembako',
-        name: 'Warung Sembako',
-        txCount: 142,
-        netProfit: 3450000,
-        icon: ShoppingBasket,
-        badgeClass: 'bg-primary-container text-primary',
-      },
-      {
-        id: 'kue',
-        name: 'Kue Pesanan',
-        txCount: 28,
-        netProfit: 1890000,
-        icon: CakeSlice,
-        badgeClass: 'bg-warning-container text-on-warning-container',
-      },
-      {
-        id: 'pulsa',
-        name: 'Penjualan Pulsa (JOLONA)',
-        txCount: 94,
-        netProfit: 680000,
-        icon: Smartphone,
-        badgeClass: 'bg-primary-container text-primary',
-      },
-      {
-        id: 'brilink',
-        name: 'Agen BRILink',
-        txCount: 63,
-        netProfit: 820000,
-        icon: Landmark,
-        badgeClass: 'bg-income-container text-on-income-container',
-      },
-    ],
-  },
-};
 
 const PERIOD_TABS: readonly { id: PeriodKey; label: string }[] = [
   { id: 'harian', label: 'Harian' },
@@ -187,12 +44,177 @@ const PERIOD_TABS: readonly { id: PeriodKey; label: string }[] = [
   { id: 'bulanan', label: 'Bulanan' },
 ];
 
+const BUSINESS_META: Record<
+  'sembako' | 'kue' | 'pulsa' | 'brilink',
+  { name: string; icon: LucideIcon; badgeClass: string }
+> = {
+  sembako: {
+    name: 'Warung Sembako',
+    icon: ShoppingBasket,
+    badgeClass: 'bg-primary-container text-primary',
+  },
+  kue: {
+    name: 'Kue Pesanan',
+    icon: CakeSlice,
+    badgeClass: 'bg-warning-container text-on-warning-container',
+  },
+  pulsa: {
+    name: 'Penjualan Pulsa (JOLONA)',
+    icon: Smartphone,
+    badgeClass: 'bg-primary-container text-primary',
+  },
+  brilink: {
+    name: 'Agen BRILink',
+    icon: Landmark,
+    badgeClass: 'bg-income-container text-on-income-container',
+  },
+};
+
+function getPeriodRange(period: PeriodKey, offset: number): {
+  startMs: number;
+  endMs: number;
+  label: string;
+} {
+  const now = new Date();
+
+  if (period === 'harian') {
+    const target = new Date(now);
+    target.setDate(now.getDate() + offset);
+    return {
+      startMs: getStartOfDayMs(target),
+      endMs: getEndOfDayMs(target),
+      label: formatTanggalHariIni(target),
+    };
+  }
+
+  if (period === 'mingguan') {
+    const end = new Date(now);
+    end.setDate(now.getDate() + offset * 7);
+    const start = new Date(end);
+    start.setDate(end.getDate() - 6);
+    return {
+      startMs: getStartOfDayMs(start),
+      endMs: getEndOfDayMs(end),
+      label: `${formatShortDayMonth(start)} – ${formatShortDayMonth(end)} ${end.getFullYear()}`,
+    };
+  }
+
+  // Bulanan
+  const start = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  const end = new Date(now.getFullYear(), now.getMonth() + offset + 1, 0);
+  return {
+    startMs: getStartOfDayMs(start),
+    endMs: getEndOfDayMs(end),
+    label: formatMonthYear(start),
+  };
+}
+
+function buildBarGroups(
+  period: PeriodKey,
+  startMs: number,
+  endMs: number,
+  transactions: readonly TransactionRecord[],
+): ChartBarGroup[] {
+  const labels =
+    period === 'harian'
+      ? ['Pagi', 'Siang', 'Sore', 'Malam']
+      : period === 'mingguan'
+        ? ['Hari 1–2', 'Hari 3–4', 'Hari 5–6', 'Hari 7']
+        : ['Mgg 1', 'Mgg 2', 'Mgg 3', 'Mgg 4'];
+
+  const buckets = labels.map((label) => ({ label, income: 0, expense: 0 }));
+  const totalSpan = Math.max(1, endMs - startMs);
+
+  for (const tx of transactions) {
+    if (tx.type === 'transfer_asset') continue;
+    let idx = 0;
+
+    if (period === 'harian') {
+      const hour = new Date(tx.timestamp).getHours();
+      if (hour < 11) idx = 0;
+      else if (hour < 15) idx = 1;
+      else if (hour < 18) idx = 2;
+      else idx = 3;
+    } else if (period === 'bulanan') {
+      const day = new Date(tx.timestamp).getDate();
+      idx = Math.min(3, Math.floor((day - 1) / 8));
+    } else {
+      const ratio = (tx.timestamp - startMs) / totalSpan;
+      idx = Math.min(3, Math.max(0, Math.floor(ratio * 4)));
+    }
+
+    buckets[idx].income += tx.incomeImpact;
+    buckets[idx].expense += tx.expenseImpact;
+  }
+
+  const maxVal = Math.max(
+    1,
+    ...buckets.flatMap((b) => [b.income, b.expense]),
+  );
+
+  const scaleHeight = (val: number) => {
+    if (val <= 0) return 4;
+    return Math.max(10, Math.round((val / maxVal) * 112));
+  };
+
+  return buckets.map((b) => ({
+    ...b,
+    incomeHeightPx: scaleHeight(b.income),
+    expenseHeightPx: scaleHeight(b.expense),
+  }));
+}
+
 export function LaporanPage() {
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
+  const transactions = useLiveQuery(
+    () => db.transactions.orderBy('timestamp').reverse().toArray(),
+    [],
+    [],
+  );
+
   const [period, setPeriod] = useState<PeriodKey>('bulanan');
+  const [offset, setOffset] = useState(0);
   const { toastMessage, showToast } = useToast();
 
-  const currentReport = REPORT_DATA[period];
-  const isNegative = currentReport.netProfit < 0;
+  const range = useMemo(
+    () => getPeriodRange(period, offset),
+    [period, offset],
+  );
+
+  const periodTransactions = useMemo(
+    () =>
+      transactions.filter(
+        (tx) => tx.timestamp >= range.startMs && tx.timestamp <= range.endMs,
+      ),
+    [transactions, range.startMs, range.endMs],
+  );
+
+  const summary = useMemo(
+    () => calculatePeriodSummary(periodTransactions),
+    [periodTransactions],
+  );
+
+  const bars = useMemo(
+    () =>
+      buildBarGroups(period, range.startMs, range.endMs, periodTransactions),
+    [period, range.startMs, range.endMs, periodTransactions],
+  );
+
+  const breakdown = useMemo(
+    () => calculateBusinessBreakdown(periodTransactions),
+    [periodTransactions],
+  );
+
+  const isNegative = summary.netProfit < 0;
+
+  const handleDownloadPdf = () => {
+    const fileName = exportReportPdf({
+      businessName: settings?.businessName ?? 'Warung WACEL Siti',
+      periodLabel: range.label,
+      transactions: periodTransactions,
+    });
+    showToast(`Laporan PDF diunduh: ${fileName}`);
+  };
 
   return (
     <SubPageLayout
@@ -200,7 +222,7 @@ export function LaporanPage() {
       rightAction={
         <button
           type="button"
-          onClick={() => showToast('Unduh laporan periode terpilih (simulasi)')}
+          onClick={handleDownloadPdf}
           aria-label="Unduh Laporan"
           className="w-11 h-11 rounded-full bg-surface-container text-primary hover:bg-primary-container active:scale-95 transition-transform duration-state-change ease-state-change inline-flex items-center justify-center"
         >
@@ -228,7 +250,10 @@ export function LaporanPage() {
                 role="tab"
                 type="button"
                 aria-selected={isSelected}
-                onClick={() => setPeriod(tab.id)}
+                onClick={() => {
+                  setPeriod(tab.id);
+                  setOffset(0);
+                }}
                 className={[
                   'min-h-[44px] px-gutter-md rounded-full font-label text-label-lg transition-colors duration-state-change',
                   isSelected
@@ -247,26 +272,27 @@ export function LaporanPage() {
           <button
             type="button"
             aria-label="Periode sebelumnya"
-            onClick={() => showToast('Menampilkan periode sebelumnya (simulasi)')}
+            onClick={() => setOffset((prev) => prev - 1)}
             className="w-11 h-11 rounded-sm text-on-surface-variant hover:bg-surface-container inline-flex items-center justify-center"
           >
             <ChevronLeft className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
           </button>
-          <span className="font-title text-title-md text-on-surface">
-            {currentReport.rangeLabel}
+          <span className="font-title text-title-md text-on-surface text-center">
+            {range.label}
           </span>
           <button
             type="button"
             aria-label="Periode berikutnya"
-            onClick={() => showToast('Menampilkan periode berikutnya (simulasi)')}
-            className="w-11 h-11 rounded-sm text-on-surface-variant hover:bg-surface-container inline-flex items-center justify-center"
+            disabled={offset >= 0}
+            onClick={() => setOffset((prev) => Math.min(0, prev + 1))}
+            className="w-11 h-11 rounded-sm text-on-surface-variant hover:bg-surface-container disabled:opacity-40 inline-flex items-center justify-center"
           >
             <ChevronRight className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
       </section>
 
-      {/* Full-Width Blue Summary Card */}
+      {/* Full-Width Blue/Red Summary Card */}
       <section aria-label="Ringkasan Laba Rugi">
         <div
           className={[
@@ -277,11 +303,16 @@ export function LaporanPage() {
           ].join(' ')}
         >
           <div>
-            <p className="font-label text-label-md text-primary-container">
+            <p
+              className={[
+                'font-label text-label-md',
+                isNegative ? 'text-expense-container' : 'text-primary-container',
+              ].join(' ')}
+            >
               Laba / Rugi Bersih
             </p>
-            <p className="font-display text-display-lg text-on-primary tabular-nums mt-gutter-xs">
-              {formatRupiah(currentReport.netProfit)}
+            <p className="font-display text-display-lg tabular-nums mt-gutter-xs">
+              {formatRupiah(summary.netProfit)}
             </p>
           </div>
 
@@ -291,7 +322,7 @@ export function LaporanPage() {
                 Total Pemasukan
               </p>
               <p className="font-title text-title-lg text-income tabular-nums mt-gutter-xs">
-                +{formatRupiah(currentReport.totalIncome)}
+                +{formatRupiah(summary.totalIncome)}
               </p>
             </div>
             <div className="pl-gutter-xs">
@@ -299,7 +330,7 @@ export function LaporanPage() {
                 Total Pengeluaran
               </p>
               <p className="font-title text-title-lg text-expense tabular-nums mt-gutter-xs">
-                -{formatRupiah(currentReport.totalExpense)}
+                -{formatRupiah(summary.totalExpense)}
               </p>
             </div>
           </div>
@@ -337,7 +368,7 @@ export function LaporanPage() {
 
           {/* 4 Bar Groups */}
           <div className="grid grid-cols-4 gap-gutter-md items-end h-[160px] pt-gutter-md border-b border-outline-variant pb-gutter-xs">
-            {currentReport.bars.map((bar) => (
+            {bars.map((bar) => (
               <div
                 key={bar.label}
                 className="flex flex-col items-center gap-gutter-xs h-full justify-end"
@@ -346,12 +377,12 @@ export function LaporanPage() {
                   <div
                     className="w-5 bg-income rounded-t-sm transition-all duration-surface-enter"
                     style={{ height: `${bar.incomeHeightPx}px` }}
-                    title={`Pemasukan ${bar.label}`}
+                    title={`Pemasukan ${bar.label}: ${formatRupiah(bar.income)}`}
                   />
                   <div
                     className="w-5 bg-expense rounded-t-sm transition-all duration-surface-enter"
                     style={{ height: `${bar.expenseHeightPx}px` }}
-                    title={`Pengeluaran ${bar.label}`}
+                    title={`Pengeluaran ${bar.label}: ${formatRupiah(bar.expense)}`}
                   />
                 </div>
               </div>
@@ -360,7 +391,7 @@ export function LaporanPage() {
 
           {/* X-axis Labels */}
           <div className="grid grid-cols-4 gap-gutter-md text-center">
-            {currentReport.bars.map((bar) => (
+            {bars.map((bar) => (
               <span
                 key={bar.label}
                 className="font-label text-label-sm text-on-surface-variant"
@@ -382,8 +413,11 @@ export function LaporanPage() {
         </h2>
 
         <div className="flex flex-col gap-gutter-sm">
-          {currentReport.breakdown.map((item) => {
-            const Icon = item.icon;
+          {breakdown.map((item) => {
+            const meta = BUSINESS_META[item.id];
+            const Icon = meta.icon;
+            const isLoss = item.netProfit < 0;
+
             return (
               <article
                 key={item.id}
@@ -393,17 +427,17 @@ export function LaporanPage() {
                   <div
                     className={[
                       'w-11 h-11 rounded-md flex items-center justify-center shrink-0',
-                      item.badgeClass,
+                      meta.badgeClass,
                     ].join(' ')}
                   >
                     <Icon className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-title text-title-md text-on-surface">
-                      {item.name}
+                      {meta.name}
                     </h3>
                     <p className="font-label text-label-sm text-on-surface-variant tabular-nums">
-                      {item.txCount} transaksi
+                      {item.transactionCount} transaksi
                     </p>
                   </div>
                 </div>
@@ -411,8 +445,14 @@ export function LaporanPage() {
                   <p className="font-label text-label-sm text-on-surface-variant">
                     Laba Bersih
                   </p>
-                  <p className="font-title text-title-lg text-income tabular-nums">
-                    +{formatRupiah(item.netProfit)}
+                  <p
+                    className={[
+                      'font-title text-title-lg tabular-nums',
+                      isLoss ? 'text-expense' : 'text-income',
+                    ].join(' ')}
+                  >
+                    {isLoss ? '' : '+'}
+                    {formatRupiah(item.netProfit)}
                   </p>
                 </div>
               </article>

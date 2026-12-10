@@ -1,0 +1,345 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { db } from '@/db';
+import {
+  calculateTodaySummary,
+  calculateTotalAssets,
+  createDebt,
+  deleteTransaction,
+  editTransaction,
+  exportBackupJson,
+  recordAssetTransfer,
+  recordBrilinkTransaction,
+  recordCakeOrder,
+  recordDebtPayment,
+  recordPulsaSale,
+  recordSembakoStockIn,
+  recordSembakoStockOut,
+  restoreBackupJson,
+  updateAssetConfig,
+} from '@/services';
+
+async function resetWithCleanFixtures() {
+  await db.transaction(
+    'rw',
+    [
+      db.settings,
+      db.assets,
+      db.categories,
+      db.products,
+      db.transactions,
+      db.debts,
+    ],
+    async () => {
+      await Promise.all([
+        db.settings.clear(),
+        db.assets.clear(),
+        db.categories.clear(),
+        db.products.clear(),
+        db.transactions.clear(),
+        db.debts.clear(),
+      ]);
+
+      await db.settings.put({
+        id: 'app',
+        ownerName: 'Ibu Siti Aminah',
+        greetingName: 'Ibu Siti',
+        phone: '0812-3456-7890',
+        businessName: 'Warung WACEL Siti',
+        businessAddress: 'Jl. Melati No. 14',
+        openHours: '06.00 - 21.00',
+        activeBusinessLines: {
+          sembako: true,
+          kue: true,
+          pulsa: true,
+          brilink: true,
+        },
+        pinHash: 'hash-test',
+        textSize: 'normal',
+        darkMode: false,
+        autoLockMinutes: 15,
+        lastBackupAt: null,
+        seeded: true,
+      });
+
+      await db.assets.bulkPut([
+        {
+          id: 'cash',
+          name: 'Cash',
+          subtitle: 'Uang tunai di laci',
+          maskedAccount: '',
+          initialBalance: 3000000,
+          currentBalance: 3000000,
+          order: 1,
+        },
+        {
+          id: 'bri',
+          name: 'BRI',
+          subtitle: 'BRI ••••1234',
+          maskedAccount: 'BRI ••••1234',
+          initialBalance: 10000000,
+          currentBalance: 10000000,
+          order: 2,
+        },
+        {
+          id: 'jolona',
+          name: 'JOLONA',
+          subtitle: 'Saldo aplikasi pulsa',
+          maskedAccount: '',
+          initialBalance: 2000000,
+          currentBalance: 2000000,
+          order: 3,
+        },
+      ]);
+
+      await db.products.bulkPut([
+        {
+          id: 'prod-beras',
+          categoryId: 'cat-sembako',
+          type: 'sembako',
+          name: 'Beras Pandan 5 kg',
+          description: 'Pulen wangi',
+          price: 74000,
+          stock: 10,
+          minStockAlert: 5,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        },
+        {
+          id: 'prod-telur',
+          categoryId: 'cat-sembako',
+          type: 'sembako',
+          name: 'Telur Ayam 1 kg',
+          description: 'Segar',
+          price: 28000,
+          stock: 20,
+          minStockAlert: 5,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        },
+        {
+          id: 'prod-bolu',
+          categoryId: 'cat-kue',
+          type: 'kue',
+          name: 'Bolu Pandan Keju',
+          description: 'Made to order',
+          price: 75000,
+          stock: null,
+          minStockAlert: 0,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        },
+      ]);
+    },
+  );
+}
+
+describe('WACEL Core Financial Logic & Atomic Rollback', () => {
+  beforeEach(async () => {
+    await resetWithCleanFixtures();
+  });
+
+  it('memotong stok & menambah saldo aset saat Stok Keluar multi-item, lalu rollback akurat saat dihapus', async () => {
+    const tx = await recordSembakoStockOut({
+      items: [
+        {
+          productId: 'prod-beras',
+          productName: 'Beras Pandan 5 kg',
+          quantity: 2,
+          unitPrice: 74000,
+        },
+        {
+          productId: 'prod-telur',
+          productName: 'Telur Ayam 1 kg',
+          quantity: 1,
+          unitPrice: 28000,
+        },
+      ],
+      assetId: 'cash',
+    });
+
+    expect((await db.products.get('prod-beras'))?.stock).toBe(8);
+    expect((await db.products.get('prod-telur'))?.stock).toBe(19);
+    expect((await db.assets.get('cash'))?.currentBalance).toBe(3176000);
+
+    // Edit nominal menjadi 180000
+    await editTransaction(tx.id, { amount: 180000 });
+    expect((await db.assets.get('cash'))?.currentBalance).toBe(3180000);
+
+    // Hapus transaksi -> rollback stok & saldo Cash ke semula
+    await deleteTransaction(tx.id);
+    expect((await db.products.get('prod-beras'))?.stock).toBe(10);
+    expect((await db.products.get('prod-telur'))?.stock).toBe(20);
+    expect((await db.assets.get('cash'))?.currentBalance).toBe(3000000);
+  });
+
+  it('menambah stok & memotong aset sesuai nominal struk manual saat Stok Masuk', async () => {
+    await recordSembakoStockIn({
+      items: [
+        {
+          productId: 'prod-beras',
+          productName: 'Beras Pandan 5 kg',
+          quantity: 5,
+          unitPrice: 74000,
+        },
+      ],
+      totalReceiptAmount: 325000,
+      assetId: 'cash',
+      note: 'Struk Agen Makmur',
+    });
+
+    expect((await db.products.get('prod-beras'))?.stock).toBe(15);
+    expect((await db.assets.get('cash'))?.currentBalance).toBe(2675000);
+
+    const summary = calculateTodaySummary(await db.transactions.toArray());
+    expect(summary.netProfit).toBe(-325000);
+    expect(summary.expenseToday).toBe(325000);
+  });
+
+  it('mencatat Pesanan Kue (DP/Lunas) tanpa mengubah stok kue (tetap null)', async () => {
+    await recordCakeOrder({
+      productId: 'prod-bolu',
+      productName: 'Bolu Pandan Keju',
+      customerName: 'Ibu Dewi',
+      quantity: 2,
+      pickupDate: '2026-12-12',
+      totalPrice: 150000,
+      dpAmount: 50000,
+      receiverAssetId: 'bri',
+    });
+
+    expect((await db.products.get('prod-bolu'))?.stock).toBeNull();
+    expect((await db.assets.get('bri'))?.currentBalance).toBe(10050000);
+    const summary = calculateTodaySummary(await db.transactions.toArray());
+    expect(summary.netProfit).toBe(50000);
+  });
+
+  it('menghitung BRILink Tarik Tunai & Transfer otomatis (pindah BRI<->Cash + Fee sebagai laba)', async () => {
+    // Tarik Tunai 500rb, Fee 5rb masuk Cash: BRI +500rb, Cash -495rb, Laba +5rb
+    await recordBrilinkTransaction({
+      service: 'Tarik Tunai',
+      nominal: 500000,
+      fee: 5000,
+      feeAssetId: 'cash',
+      note: 'Ibu Rina',
+    });
+
+    expect((await db.assets.get('bri'))?.currentBalance).toBe(10500000);
+    expect((await db.assets.get('cash'))?.currentBalance).toBe(2505000);
+
+    // Transfer 700rb, Fee 10rb masuk Cash: BRI -700rb, Cash +710rb, Laba +10rb
+    await recordBrilinkTransaction({
+      service: 'Transfer',
+      nominal: 700000,
+      fee: 10000,
+      feeAssetId: 'cash',
+      note: 'Pak Hendra',
+    });
+
+    expect((await db.assets.get('bri'))?.currentBalance).toBe(9800000);
+    expect((await db.assets.get('cash'))?.currentBalance).toBe(3215000);
+
+    const summary = calculateTodaySummary(await db.transactions.toArray());
+    expect(summary.netProfit).toBe(15000);
+    expect(summary.incomeToday).toBe(15000);
+    expect(summary.expenseToday).toBe(0);
+  });
+
+  it('menghitung Penjualan Pulsa JOLONA: JOLONA -modal, Cash +jual, Laba = jual - modal', async () => {
+    await recordPulsaSale({
+      buyer: 'Bu Rina',
+      costAmount: 50250,
+      sellPrice: 52500,
+      receiverAssetId: 'cash',
+    });
+
+    expect((await db.assets.get('jolona'))?.currentBalance).toBe(1949750);
+    expect((await db.assets.get('cash'))?.currentBalance).toBe(3052500);
+
+    const summary = calculateTodaySummary(await db.transactions.toArray());
+    expect(summary.netProfit).toBe(2250);
+  });
+
+  it('memastikan Pindahkan Saldo bersifat netral terhadap Laba/Rugi Bersih Hari Ini', async () => {
+    await recordAssetTransfer({
+      fromAssetId: 'bri',
+      toAssetId: 'jolona',
+      nominal: 500000,
+    });
+
+    expect((await db.assets.get('bri'))?.currentBalance).toBe(9500000);
+    expect((await db.assets.get('jolona'))?.currentBalance).toBe(2500000);
+    expect(calculateTotalAssets(await db.assets.toArray())).toBe(15000000);
+
+    const summary = calculateTodaySummary(await db.transactions.toArray());
+    expect(summary.netProfit).toBe(0);
+    expect(summary.incomeToday).toBe(0);
+    expect(summary.expenseToday).toBe(0);
+  });
+
+  it('mencatat & rollback pembayaran Piutang serta menghitung ulang saat Saldo Awal diubah', async () => {
+    const debt = await createDebt({
+      type: 'piutang',
+      personName: 'Pak Agus',
+      totalAmount: 175000,
+      note: 'Kasbon beras',
+    });
+
+    const { transaction } = await recordDebtPayment({
+      debtId: debt.id,
+      amount: 175000,
+      assetId: 'cash',
+    });
+
+    expect((await db.debts.get(debt.id))?.status).toBe('lunas');
+    expect((await db.assets.get('cash'))?.currentBalance).toBe(3175000);
+
+    // Ubah saldo awal Cash dari 3.000.000 -> 4.000.000 -> currentBalance harus jadi 4.175.000
+    await updateAssetConfig('cash', { initialBalance: 4000000 });
+    expect((await db.assets.get('cash'))?.currentBalance).toBe(4175000);
+
+    // Hapus transaksi bayar kasbon -> status piutang kembali belum_lunas & Cash kembali 4.000.000
+    await deleteTransaction(transaction.id);
+    expect((await db.debts.get(debt.id))?.status).toBe('belum_lunas');
+    expect((await db.debts.get(debt.id))?.paidAmount).toBe(0);
+    expect((await db.assets.get('cash'))?.currentBalance).toBe(4000000);
+  });
+
+  it('mengekspor dan memulihkan cadangan JSON secara penuh & atomik', async () => {
+    await recordPulsaSale({
+      buyer: 'Pak Budi',
+      costAmount: 20000,
+      sellPrice: 22000,
+      receiverAssetId: 'cash',
+    });
+
+    const backupJson = await exportBackupJson();
+
+    // Hapus semua data lalu restore
+    await db.transactions.clear();
+    await db.assets.clear();
+    expect(await db.transactions.count()).toBe(0);
+
+    await restoreBackupJson(backupJson);
+    expect(await db.transactions.count()).toBe(1);
+    expect((await db.assets.get('cash'))?.currentBalance).toBe(3022000);
+    expect((await db.assets.get('jolona'))?.currentBalance).toBe(1980000);
+  });
+
+  it('dapat membaca products dan categories terurut berdasarkan createdAt tanpa error indeks', async () => {
+    const productsByCreatedAt = await db.products.orderBy('createdAt').toArray();
+    expect(productsByCreatedAt.length).toBe(3);
+
+    await db.categories.put({
+      id: 'cat-sembako',
+      name: 'Sembako',
+      type: 'sembako',
+      icon: 'shopping-basket',
+      createdAt: Date.now(),
+    });
+    const categoriesByCreatedAt = await db.categories
+      .orderBy('createdAt')
+      .toArray();
+    expect(categoriesByCreatedAt.length).toBe(1);
+  });
+});

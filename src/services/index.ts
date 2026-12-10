@@ -5,3 +5,4 @@ export * from './catalogService';
 export * from './transactionService';
 export * from './debtService';
 export * from './backupService';
+export * from './exportService';

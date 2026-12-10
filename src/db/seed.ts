@@ -96,7 +96,7 @@ async function buildInitialSeed() {
       stock: SEMBAKO_PRODUCTS_MOCK[0].stock,
       minStockAlert: SEMBAKO_PRODUCTS_MOCK[0].minStockAlert,
       imageUrl: SEMBAKO_PRODUCTS_MOCK[0].imageUrl,
-      createdAt: now - 86_400_000 * 10,
+      createdAt: now - 86_400_000 * 10 + 1000,
       updatedAt: now,
     },
     {
@@ -109,7 +109,7 @@ async function buildInitialSeed() {
       stock: SEMBAKO_PRODUCTS_MOCK[1].stock,
       minStockAlert: SEMBAKO_PRODUCTS_MOCK[1].minStockAlert,
       imageUrl: SEMBAKO_PRODUCTS_MOCK[1].imageUrl,
-      createdAt: now - 86_400_000 * 10,
+      createdAt: now - 86_400_000 * 10 + 2000,
       updatedAt: now,
     },
     {
@@ -122,7 +122,7 @@ async function buildInitialSeed() {
       stock: SEMBAKO_PRODUCTS_MOCK[2].stock,
       minStockAlert: SEMBAKO_PRODUCTS_MOCK[2].minStockAlert,
       imageUrl: SEMBAKO_PRODUCTS_MOCK[2].imageUrl,
-      createdAt: now - 86_400_000 * 10,
+      createdAt: now - 86_400_000 * 10 + 3000,
       updatedAt: now,
     },
     {
@@ -135,7 +135,7 @@ async function buildInitialSeed() {
       stock: SEMBAKO_PRODUCTS_MOCK[3].stock,
       minStockAlert: SEMBAKO_PRODUCTS_MOCK[3].minStockAlert,
       imageUrl: SEMBAKO_PRODUCTS_MOCK[3].imageUrl,
-      createdAt: now - 86_400_000 * 10,
+      createdAt: now - 86_400_000 * 10 + 4000,
       updatedAt: now,
     },
     {
@@ -148,7 +148,7 @@ async function buildInitialSeed() {
       stock: null,
       minStockAlert: 0,
       imageUrl: KUE_PRODUCTS_MOCK[0].imageUrl,
-      createdAt: now - 86_400_000 * 9,
+      createdAt: now - 86_400_000 * 9 + 1000,
       updatedAt: now,
     },
     {
@@ -161,7 +161,7 @@ async function buildInitialSeed() {
       stock: null,
       minStockAlert: 0,
       imageUrl: KUE_PRODUCTS_MOCK[1].imageUrl,
-      createdAt: now - 86_400_000 * 9,
+      createdAt: now - 86_400_000 * 9 + 2000,
       updatedAt: now,
     },
   ];
