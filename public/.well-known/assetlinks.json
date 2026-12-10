@@ -1,0 +1,14 @@
+[
+    {
+        "relation": [
+            "delegate_permission/common.handle_all_urls"
+        ],
+        "target": {
+            "namespace": "android_app",
+            "package_name": "com.warungchellia.wacel",
+            "sha256_cert_fingerprints": [
+                "A4:C2:17:BA:59:CC:F4:47:3C:71:B1:2C:D6:53:82:14:A1:AB:67:46:B3:97:AF:0D:68:79:04:C5:72:78:BA:E0"
+            ]
+        }
+    }
+]
