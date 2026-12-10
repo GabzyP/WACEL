@@ -1,4 +1,5 @@
 import { db } from '@/db/db';
+import { enqueueSyncOperation } from '@/db/syncQueue';
 import type {
   AssetDeltas,
   AssetId,
@@ -46,9 +47,16 @@ async function applyStockDeltas(
       continue;
     }
     const nextStock = Math.max(0, product.stock + entry.delta * multiplier);
+    const updatedAt = Date.now();
     await db.products.update(entry.productId, {
       stock: nextStock,
-      updatedAt: Date.now(),
+      updatedAt,
+    });
+    await enqueueSyncOperation({
+      table: 'products',
+      recordId: entry.productId,
+      operation: 'upsert',
+      payload: { ...product, stock: nextStock, updatedAt },
     });
   }
 }
@@ -128,11 +136,21 @@ export async function recordSembakoStockOut(input: {
     deletedAt: null,
   };
 
-  await db.transaction('rw', [db.assets, db.products, db.transactions], async () => {
-    await db.transactions.put(tx);
-    await applyAssetDeltas(tx.assetDeltas, 1);
-    await applyStockDeltas(tx.stockDeltas, 1);
-  });
+  await db.transaction(
+    'rw',
+    [db.assets, db.products, db.transactions, db.sync_queue],
+    async () => {
+      await db.transactions.put(tx);
+      await applyAssetDeltas(tx.assetDeltas, 1);
+      await applyStockDeltas(tx.stockDeltas, 1);
+      await enqueueSyncOperation({
+        table: 'transactions',
+        recordId: tx.id,
+        operation: 'upsert',
+        payload: { ...tx },
+      });
+    },
+  );
 
   return tx;
 }
@@ -180,11 +198,21 @@ export async function recordSembakoStockIn(input: {
     deletedAt: null,
   };
 
-  await db.transaction('rw', [db.assets, db.products, db.transactions], async () => {
-    await db.transactions.put(tx);
-    await applyAssetDeltas(tx.assetDeltas, 1);
-    await applyStockDeltas(tx.stockDeltas, 1);
-  });
+  await db.transaction(
+    'rw',
+    [db.assets, db.products, db.transactions, db.sync_queue],
+    async () => {
+      await db.transactions.put(tx);
+      await applyAssetDeltas(tx.assetDeltas, 1);
+      await applyStockDeltas(tx.stockDeltas, 1);
+      await enqueueSyncOperation({
+        table: 'transactions',
+        recordId: tx.id,
+        operation: 'upsert',
+        payload: { ...tx },
+      });
+    },
+  );
 
   return tx;
 }
@@ -252,10 +280,20 @@ export async function recordCakeOrder(input: {
     deletedAt: null,
   };
 
-  await db.transaction('rw', [db.assets, db.transactions], async () => {
-    await db.transactions.put(tx);
-    await applyAssetDeltas(tx.assetDeltas, 1);
-  });
+  await db.transaction(
+    'rw',
+    [db.assets, db.transactions, db.sync_queue],
+    async () => {
+      await db.transactions.put(tx);
+      await applyAssetDeltas(tx.assetDeltas, 1);
+      await enqueueSyncOperation({
+        table: 'transactions',
+        recordId: tx.id,
+        operation: 'upsert',
+        payload: { ...tx },
+      });
+    },
+  );
 
   return tx;
 }
@@ -310,10 +348,20 @@ export async function recordBrilinkTransaction(input: {
     deletedAt: null,
   };
 
-  await db.transaction('rw', [db.assets, db.transactions], async () => {
-    await db.transactions.put(tx);
-    await applyAssetDeltas(tx.assetDeltas, 1);
-  });
+  await db.transaction(
+    'rw',
+    [db.assets, db.transactions, db.sync_queue],
+    async () => {
+      await db.transactions.put(tx);
+      await applyAssetDeltas(tx.assetDeltas, 1);
+      await enqueueSyncOperation({
+        table: 'transactions',
+        recordId: tx.id,
+        operation: 'upsert',
+        payload: { ...tx },
+      });
+    },
+  );
 
   return tx;
 }
@@ -359,10 +407,20 @@ export async function recordPulsaSale(input: {
     deletedAt: null,
   };
 
-  await db.transaction('rw', [db.assets, db.transactions], async () => {
-    await db.transactions.put(tx);
-    await applyAssetDeltas(tx.assetDeltas, 1);
-  });
+  await db.transaction(
+    'rw',
+    [db.assets, db.transactions, db.sync_queue],
+    async () => {
+      await db.transactions.put(tx);
+      await applyAssetDeltas(tx.assetDeltas, 1);
+      await enqueueSyncOperation({
+        table: 'transactions',
+        recordId: tx.id,
+        operation: 'upsert',
+        payload: { ...tx },
+      });
+    },
+  );
 
   return tx;
 }
@@ -406,10 +464,20 @@ export async function recordCashGeneral(input: {
     deletedAt: null,
   };
 
-  await db.transaction('rw', [db.assets, db.transactions], async () => {
-    await db.transactions.put(tx);
-    await applyAssetDeltas(tx.assetDeltas, 1);
-  });
+  await db.transaction(
+    'rw',
+    [db.assets, db.transactions, db.sync_queue],
+    async () => {
+      await db.transactions.put(tx);
+      await applyAssetDeltas(tx.assetDeltas, 1);
+      await enqueueSyncOperation({
+        table: 'transactions',
+        recordId: tx.id,
+        operation: 'upsert',
+        payload: { ...tx },
+      });
+    },
+  );
 
   return tx;
 }
@@ -463,10 +531,20 @@ export async function recordAssetTransfer(input: {
     deletedAt: null,
   };
 
-  await db.transaction('rw', [db.assets, db.transactions], async () => {
-    await db.transactions.put(tx);
-    await applyAssetDeltas(tx.assetDeltas, 1);
-  });
+  await db.transaction(
+    'rw',
+    [db.assets, db.transactions, db.sync_queue],
+    async () => {
+      await db.transactions.put(tx);
+      await applyAssetDeltas(tx.assetDeltas, 1);
+      await enqueueSyncOperation({
+        table: 'transactions',
+        recordId: tx.id,
+        operation: 'upsert',
+        payload: { ...tx },
+      });
+    },
+  );
 
   return tx;
 }
@@ -488,7 +566,7 @@ export async function editTransaction(
 ): Promise<TransactionRecord | undefined> {
   return db.transaction(
     'rw',
-    [db.assets, db.products, db.transactions, db.debts],
+    [db.assets, db.products, db.transactions, db.debts, db.sync_queue],
     async () => {
       const existing = await db.transactions.get(id);
       if (!existing) return undefined;
@@ -602,6 +680,15 @@ export async function editTransaction(
                 status: totalPaid >= debt.totalAmount ? 'lunas' : 'belum_lunas',
                 updatedAt: Date.now(),
               });
+              const updatedDebt = await db.debts.get(debt.id);
+              if (updatedDebt) {
+                await enqueueSyncOperation({
+                  table: 'debts',
+                  recordId: debt.id,
+                  operation: 'upsert',
+                  payload: { ...updatedDebt },
+                });
+              }
             }
           }
           break;
@@ -625,6 +712,12 @@ export async function editTransaction(
       await db.transactions.put(updated);
       // 2. Terapkan dampak aset baru
       await applyAssetDeltas(updated.assetDeltas, 1);
+      await enqueueSyncOperation({
+        table: 'transactions',
+        recordId: updated.id,
+        operation: 'upsert',
+        payload: { ...updated },
+      });
 
       return updated;
     },
@@ -640,7 +733,7 @@ export async function editTransaction(
 export async function deleteTransaction(id: string): Promise<boolean> {
   return db.transaction(
     'rw',
-    [db.assets, db.products, db.transactions, db.debts],
+    [db.assets, db.products, db.transactions, db.debts, db.sync_queue],
     async () => {
       const existing = await db.transactions.get(id);
       if (!existing) return false;
@@ -664,10 +757,24 @@ export async function deleteTransaction(id: string): Promise<boolean> {
             status: totalPaid >= debt.totalAmount ? 'lunas' : 'belum_lunas',
             updatedAt: Date.now(),
           });
+          const updatedDebt = await db.debts.get(debt.id);
+          if (updatedDebt) {
+            await enqueueSyncOperation({
+              table: 'debts',
+              recordId: debt.id,
+              operation: 'upsert',
+              payload: { ...updatedDebt },
+            });
+          }
         }
       }
 
       await db.transactions.delete(id);
+      await enqueueSyncOperation({
+        table: 'transactions',
+        recordId: id,
+        operation: 'delete',
+      });
       return true;
     },
   );

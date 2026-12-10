@@ -1,8 +1,8 @@
 import { db } from '@/db/db';
 import { hashPinLocal } from '@/db/pinHash';
 import { DEFAULT_BUSINESS_NAME, DEFAULT_USER_NAME } from '@/db/seed';
+import { enqueueSyncOperation } from '@/db/syncQueue';
 import type { ActiveBusinessLines, AppSettings } from '@/db/schema';
-import { supabase } from '@/lib/supabase';
 import {
   deriveGreetingName,
   getCachedAuthSession,
@@ -24,15 +24,35 @@ export async function updateProfileSettings(input: {
     input.greetingName?.trim() || deriveGreetingName(ownerName);
   const phone = input.phone.trim();
 
-  await db.settings.update('app', {
-    ownerName,
-    greetingName: derivedGreeting,
-    phone,
-    ...(input.avatarUrl !== undefined ? { avatarUrl: input.avatarUrl } : {}),
+  const cached = getCachedAuthSession();
+
+  await db.transaction('rw', [db.settings, db.sync_queue], async () => {
+    await db.settings.update('app', {
+      ownerName,
+      greetingName: derivedGreeting,
+      phone,
+      ...(input.avatarUrl !== undefined ? { avatarUrl: input.avatarUrl } : {}),
+    });
+
+    const settings = await db.settings.get('app');
+    const userId = cached?.userId ?? settings?.userId;
+    if (userId) {
+      await enqueueSyncOperation({
+        table: 'profiles',
+        recordId: userId,
+        operation: 'upsert',
+        payload: {
+          id: userId,
+          full_name: ownerName,
+          phone,
+          ...(input.avatarUrl !== undefined
+            ? { avatar_url: input.avatarUrl }
+            : {}),
+        },
+      });
+    }
   });
 
-  // Perbarui cache sesi lokal segera agar offline-first tetap sinkron
-  const cached = getCachedAuthSession();
   if (cached) {
     saveCachedAuthSession({
       ...cached,
@@ -40,43 +60,6 @@ export async function updateProfileSettings(input: {
       phone,
       ...(input.avatarUrl !== undefined ? { avatarUrl: input.avatarUrl } : {}),
     });
-  }
-
-  const settings = await db.settings.get('app');
-  const userId = cached?.userId ?? settings?.userId;
-
-  if (userId && supabase) {
-    const profilePayload: Record<string, unknown> = {
-      full_name: ownerName,
-      phone,
-      ...(input.avatarUrl !== undefined ? { avatar_url: input.avatarUrl } : {}),
-    };
-
-    const isOnline = typeof navigator === 'undefined' || navigator.onLine;
-    if (isOnline) {
-      const { error } = await supabase
-        .from('profiles')
-        .update(profilePayload)
-        .eq('id', userId);
-
-      if (error) {
-        await db.sync_queue.add({
-          table: 'profiles',
-          recordId: userId,
-          operation: 'upsert',
-          payload: { id: userId, ...profilePayload },
-          createdAt: Date.now(),
-        });
-      }
-    } else {
-      await db.sync_queue.add({
-        table: 'profiles',
-        recordId: userId,
-        operation: 'upsert',
-        payload: { id: userId, ...profilePayload },
-        createdAt: Date.now(),
-      });
-    }
   }
 }
 
@@ -90,57 +73,39 @@ export async function updateBusinessSettings(input: {
   const businessAddress = input.businessAddress.trim();
   const openHours = input.openHours.trim();
 
-  await db.settings.update('app', {
-    businessName,
-    businessAddress,
-    openHours,
-    activeBusinessLines: input.activeBusinessLines,
+  const cached = getCachedAuthSession();
+
+  await db.transaction('rw', [db.settings, db.sync_queue], async () => {
+    await db.settings.update('app', {
+      businessName,
+      businessAddress,
+      openHours,
+      activeBusinessLines: input.activeBusinessLines,
+    });
+
+    const settings = await db.settings.get('app');
+    const businessId = cached?.businessId ?? settings?.businessId;
+    if (businessId) {
+      await enqueueSyncOperation({
+        table: 'businesses',
+        recordId: businessId,
+        operation: 'upsert',
+        payload: {
+          id: businessId,
+          name: businessName,
+          address: businessAddress,
+          open_hours: openHours,
+          active_lines: input.activeBusinessLines,
+        },
+      });
+    }
   });
 
-  const cached = getCachedAuthSession();
   if (cached) {
     saveCachedAuthSession({
       ...cached,
       businessName,
     });
-  }
-
-  const settings = await db.settings.get('app');
-  const businessId = cached?.businessId ?? settings?.businessId;
-
-  if (businessId && supabase) {
-    const businessPayload: Record<string, unknown> = {
-      name: businessName,
-      address: businessAddress,
-      open_hours: openHours,
-      active_lines: input.activeBusinessLines,
-    };
-
-    const isOnline = typeof navigator === 'undefined' || navigator.onLine;
-    if (isOnline) {
-      const { error } = await supabase
-        .from('businesses')
-        .update(businessPayload)
-        .eq('id', businessId);
-
-      if (error) {
-        await db.sync_queue.add({
-          table: 'businesses',
-          recordId: businessId,
-          operation: 'upsert',
-          payload: { id: businessId, ...businessPayload },
-          createdAt: Date.now(),
-        });
-      }
-    } else {
-      await db.sync_queue.add({
-        table: 'businesses',
-        recordId: businessId,
-        operation: 'upsert',
-        payload: { id: businessId, ...businessPayload },
-        createdAt: Date.now(),
-      });
-    }
   }
 }
 

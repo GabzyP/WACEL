@@ -1,4 +1,5 @@
 import { db } from '@/db/db';
+import { enqueueSyncOperation } from '@/db/syncQueue';
 import type { AssetId, AssetRecord } from '@/db/schema';
 
 export async function getAllAssets(): Promise<AssetRecord[]> {
@@ -41,31 +42,48 @@ export async function updateAssetConfig(
     initialBalance?: number;
   },
 ): Promise<AssetRecord[]> {
-  return db.transaction('rw', [db.assets, db.transactions], async () => {
-    const existing = await db.assets.get(id);
-    if (!existing) {
-      throw new Error(`Aset ${id} tidak ditemukan.`);
-    }
+  return db.transaction(
+    'rw',
+    [db.assets, db.transactions, db.sync_queue],
+    async () => {
+      const existing = await db.assets.get(id);
+      if (!existing) {
+        throw new Error(`Aset ${id} tidak ditemukan.`);
+      }
 
-    const nextName = input.name?.trim() || existing.name;
-    const nextMasked =
-      id === 'bri'
-        ? (input.maskedAccount?.trim() ?? existing.maskedAccount)
-        : existing.maskedAccount;
-    const nextSubtitle =
-      id === 'bri' && nextMasked ? nextMasked : existing.subtitle;
-    const nextInitial =
-      input.initialBalance !== undefined
-        ? Math.max(0, Math.round(input.initialBalance))
-        : existing.initialBalance;
+      const nextName = input.name?.trim() || existing.name;
+      const nextMasked =
+        id === 'bri'
+          ? (input.maskedAccount?.trim() ?? existing.maskedAccount)
+          : existing.maskedAccount;
+      const nextSubtitle =
+        id === 'bri' && nextMasked ? nextMasked : existing.subtitle;
+      const nextInitial =
+        input.initialBalance !== undefined
+          ? Math.max(0, Math.round(input.initialBalance))
+          : existing.initialBalance;
 
-    await db.assets.update(id, {
-      name: nextName,
-      maskedAccount: nextMasked,
-      subtitle: nextSubtitle,
-      initialBalance: nextInitial,
-    });
+      await db.assets.update(id, {
+        name: nextName,
+        maskedAccount: nextMasked,
+        subtitle: nextSubtitle,
+        initialBalance: nextInitial,
+        updatedAt: Date.now(),
+      });
 
-    return recalculateAllAssetBalances();
-  });
+      const recalculated = await recalculateAllAssetBalances();
+      const updatedAsset = recalculated.find((a) => a.id === id);
+
+      await enqueueSyncOperation({
+        table: 'assets',
+        recordId: id,
+        operation: 'upsert',
+        payload: updatedAsset
+          ? ({ ...updatedAsset } as Record<string, unknown>)
+          : undefined,
+      });
+
+      return recalculated;
+    },
+  );
 }

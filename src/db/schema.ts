@@ -84,6 +84,7 @@ export interface AssetRecord {
   currentBalance: number;
   imageUrl?: string;
   order: number;
+  updatedAt?: number;
 }
 
 export interface CategoryRecord {
@@ -92,6 +93,7 @@ export interface CategoryRecord {
   type: ProductType;
   icon: CategoryIconKey;
   createdAt: number;
+  updatedAt?: number;
 }
 
 export interface ProductRecord {

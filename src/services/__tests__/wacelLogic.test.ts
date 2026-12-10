@@ -6,7 +6,12 @@ import { getAvatarInitial } from '@/lib/format';
 import {
   calculateTodaySummary,
   calculateTotalAssets,
+  createCategory,
   createDebt,
+  createProduct,
+  deleteCategory,
+  deleteDebt,
+  deleteProduct,
   deleteTransaction,
   editTransaction,
   exportBackupJson,
@@ -19,6 +24,7 @@ import {
   recordSembakoStockOut,
   restoreBackupJson,
   updateAssetConfig,
+  updateBusinessSettings,
   updateProfileSettings,
 } from '@/services';
 
@@ -32,6 +38,7 @@ async function resetWithCleanFixtures() {
       db.products,
       db.transactions,
       db.debts,
+      db.sync_queue,
     ],
     async () => {
       await Promise.all([
@@ -41,6 +48,7 @@ async function resetWithCleanFixtures() {
         db.products.clear(),
         db.transactions.clear(),
         db.debts.clear(),
+        db.sync_queue.clear(),
       ]);
 
       await db.settings.put({
@@ -412,5 +420,65 @@ describe('WACEL Core Financial Logic & Atomic Rollback', () => {
     const stored = await db.transactions.get(tx.id);
     expect(stored?.recordedById).toBe('user-family-1');
     expect(stored?.recordedByName).toBe('Kakak Rina');
+  });
+
+  it('mencatat seluruh operasi lokal (create, update, delete) ke sync_queue untuk businesses, assets, categories, products, transactions, dan debts', async () => {
+    await db.settings.update('app', {
+      userId: 'user-1',
+      businessId: 'biz-1',
+    });
+
+    await updateBusinessSettings({
+      businessName: 'Warung Keluarga',
+      businessAddress: 'Jl. Utama 1',
+      openHours: '07.00 - 20.00',
+      activeBusinessLines: {
+        sembako: true,
+        kue: true,
+        pulsa: true,
+        brilink: true,
+      },
+    });
+    await updateAssetConfig('cash', { initialBalance: 3500000 });
+
+    const cat = await createCategory({ name: 'Jajanan', type: 'sembako' });
+    await deleteCategory(cat.id);
+
+    const prod = await createProduct({
+      name: 'Gula Pasir 1 kg',
+      type: 'sembako',
+      description: 'Manis',
+      price: 17000,
+      stock: 10,
+    });
+    await deleteProduct(prod.id);
+
+    const tx = await recordAssetTransfer({
+      fromAssetId: 'bri',
+      toAssetId: 'cash',
+      nominal: 100000,
+    });
+    await deleteTransaction(tx.id);
+
+    const debt = await createDebt({
+      type: 'piutang',
+      personName: 'Pelanggan A',
+      totalAmount: 50000,
+    });
+    await deleteDebt(debt.id);
+
+    const queue = await db.sync_queue.orderBy('id').toArray();
+    const ops = queue.map((q) => `${q.table}:${q.operation}`);
+
+    expect(ops).toContain('businesses:upsert');
+    expect(ops).toContain('assets:upsert');
+    expect(ops).toContain('categories:upsert');
+    expect(ops).toContain('categories:delete');
+    expect(ops).toContain('products:upsert');
+    expect(ops).toContain('products:delete');
+    expect(ops).toContain('transactions:upsert');
+    expect(ops).toContain('transactions:delete');
+    expect(ops).toContain('debts:upsert');
+    expect(ops).toContain('debts:delete');
   });
 });

@@ -1,4 +1,5 @@
 import { db } from '@/db/db';
+import { enqueueSyncOperation } from '@/db/syncQueue';
 import type {
   AssetId,
   DebtPaymentEntry,
@@ -43,7 +44,16 @@ export async function createDebt(input: {
     updatedAt: now,
   };
 
-  await db.debts.put(record);
+  await db.transaction('rw', [db.debts, db.sync_queue], async () => {
+    await db.debts.put(record);
+    await enqueueSyncOperation({
+      table: 'debts',
+      recordId: record.id,
+      operation: 'upsert',
+      payload: { ...record },
+    });
+  });
+
   return record;
 }
 
@@ -68,7 +78,7 @@ export async function recordDebtPayment(input: {
 
   return db.transaction(
     'rw',
-    [db.debts, db.assets, db.transactions],
+    [db.debts, db.assets, db.transactions, db.sync_queue],
     async () => {
       const debt = await db.debts.get(input.debtId);
       if (!debt) {
@@ -141,11 +151,31 @@ export async function recordDebtPayment(input: {
         });
       }
 
+      await enqueueSyncOperation({
+        table: 'debts',
+        recordId: updatedDebt.id,
+        operation: 'upsert',
+        payload: { ...updatedDebt },
+      });
+      await enqueueSyncOperation({
+        table: 'transactions',
+        recordId: tx.id,
+        operation: 'upsert',
+        payload: { ...tx },
+      });
+
       return { debt: updatedDebt, transaction: tx };
     },
   );
 }
 
 export async function deleteDebt(id: string): Promise<void> {
-  await db.debts.delete(id);
+  await db.transaction('rw', [db.debts, db.sync_queue], async () => {
+    await db.debts.delete(id);
+    await enqueueSyncOperation({
+      table: 'debts',
+      recordId: id,
+      operation: 'delete',
+    });
+  });
 }

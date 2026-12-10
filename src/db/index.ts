@@ -6,5 +6,6 @@ export {
   DEFAULT_USER_NAME,
   ensureDatabaseSeeded,
 } from './seed';
+export { enqueueSyncOperation, registerAutoSyncScheduler } from './syncQueue';
 export { hashPinLocal } from './pinHash';
 export type * from './schema';

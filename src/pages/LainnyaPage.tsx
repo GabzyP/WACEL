@@ -7,6 +7,8 @@ import {
   BookOpen,
   Check,
   ChevronRight,
+  Cloud,
+  CloudOff,
   Copy,
   Download,
   HelpCircle,
@@ -16,6 +18,7 @@ import {
   LogOut,
   Moon,
   Package,
+  RefreshCw,
   Store,
   Tags,
   Timer,
@@ -27,9 +30,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useAppSecurity } from '@/components/security/AppRuntimeProvider';
+import { useSyncStatus } from '@/components/sync/SyncProvider';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ToastNotice } from '@/components/ui/ToastNotice';
 import { db } from '@/db';
+import { formatShortDate, formatTimeHHMM } from '@/lib/format';
 import { useToast } from '@/lib/useToast';
 import {
   fetchFamilyMembers,
@@ -190,6 +195,15 @@ export function LainnyaPage() {
   const navigate = useNavigate();
   const { session, signOut } = useAuth();
   const { lockNow } = useAppSecurity();
+  const {
+    displayStatus,
+    isOnline,
+    isConfigured,
+    pendingCount,
+    lastSyncedAt,
+    lastError,
+    triggerSync,
+  } = useSyncStatus();
   const settings = useLiveQuery(() => db.settings.get('app'), []);
   const { toastMessage, showToast } = useToast();
 
@@ -243,6 +257,56 @@ export function LainnyaPage() {
       setSigningOut(false);
     }
   };
+
+  const handleManualSync = async () => {
+    const result = await triggerSync();
+    if (result.ok) {
+      if (result.pushed > 0 || result.pulled > 0) {
+        showToast(
+          `Sinkronisasi selesai (${result.pushed} dikirim, ${result.pulled} diterima)`,
+        );
+      } else {
+        showToast('Semua data sudah tersinkron');
+      }
+    } else if (result.skippedReason === 'offline') {
+      showToast('Perangkat sedang offline. Data aman di HP.');
+    } else if (result.error) {
+      showToast(result.error);
+    }
+  };
+
+  const syncStatusLabel =
+    displayStatus === 'syncing'
+      ? 'Menyinkronkan...'
+      : displayStatus === 'offline'
+        ? pendingCount > 0
+          ? `Offline • ${pendingCount} menunggu`
+          : 'Offline'
+        : displayStatus === 'error'
+          ? 'Gagal sinkronisasi'
+          : pendingCount > 0
+            ? `${pendingCount} menunggu`
+            : 'Tersinkron';
+
+  const syncBadgeClass =
+    displayStatus === 'syncing'
+      ? 'bg-primary-container text-primary'
+      : displayStatus === 'offline'
+        ? 'bg-warning-container text-on-warning-container'
+        : displayStatus === 'error'
+          ? 'bg-expense-container text-on-expense-container'
+          : pendingCount > 0
+            ? 'bg-primary-container text-on-primary-container'
+            : 'bg-income-container text-on-income-container';
+
+  const lastSyncText = lastSyncedAt
+    ? (() => {
+        const d = new Date(lastSyncedAt);
+        return Number.isNaN(d.getTime())
+          ? 'Belum pernah'
+          : `${formatShortDate(d)}, ${formatTimeHHMM(d.getTime())}`;
+      })()
+    : 'Belum pernah';
 
   return (
     <div className="flex flex-col gap-section">
@@ -306,6 +370,71 @@ export function LainnyaPage() {
             {group.title}
           </h2>
           <div className="bg-surface-container-lowest rounded-lg shadow-card border border-outline-variant/60 overflow-hidden">
+            {group.id === 'data' && (
+              <div className="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-col gap-gutter-sm">
+                <div className="flex items-center justify-between gap-gutter-md">
+                  <div className="flex items-center gap-gutter-md min-w-0">
+                    {displayStatus === 'offline' ? (
+                      <CloudOff
+                        className="w-5 h-5 text-on-warning-container shrink-0"
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Cloud
+                        className="w-5 h-5 text-primary shrink-0"
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <p className="font-title text-title-md text-on-surface">
+                        Status Sinkronisasi
+                      </p>
+                      <p className="font-label text-label-sm text-on-surface-variant tabular-nums">
+                        Terakhir: {lastSyncText}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={[
+                      'px-gutter-sm py-1 rounded-full font-label text-label-sm shrink-0 tabular-nums',
+                      syncBadgeClass,
+                    ].join(' ')}
+                  >
+                    {syncStatusLabel}
+                  </span>
+                </div>
+
+                {lastError && (
+                  <p className="font-label text-label-sm text-expense">
+                    {lastError}
+                  </p>
+                )}
+
+                <button
+                  type="button"
+                  disabled={!isOnline || displayStatus === 'syncing' || !isConfigured}
+                  onClick={handleManualSync}
+                  className="w-full min-h-[44px] rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary disabled:opacity-50 transition-colors duration-state-change font-label text-label-md inline-flex items-center justify-center gap-gutter-xs"
+                >
+                  <RefreshCw
+                    className={[
+                      'w-4 h-4',
+                      displayStatus === 'syncing' ? 'animate-spin' : '',
+                    ].join(' ')}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {displayStatus === 'syncing'
+                      ? 'Menyinkronkan…'
+                      : 'Sinkronkan Sekarang'}
+                  </span>
+                </button>
+              </div>
+            )}
+
             <ul className="divide-y divide-outline-variant">
               {group.items.map(({ id, label, to, icon: Icon }) => (
                 <li key={id}>
