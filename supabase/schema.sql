@@ -369,9 +369,9 @@ begin
   insert into public.assets (
     id, business_id, name, subtitle, masked_account, initial_balance, current_balance, image_url, sort_order
   ) values
-    ('cash', v_business.id, 'Cash', 'Uang tunai di laci', '', 0, 0, '/images/asset-cash.svg', 1),
+    ('cash', v_business.id, 'Cash', '', '', 0, 0, '/images/asset-cash.svg', 1),
     ('bri', v_business.id, 'BRI', 'BRI ••••1234', 'BRI ••••1234', 0, 0, '/images/asset-bri.svg', 2),
-    ('jolona', v_business.id, 'JOLONA', 'Saldo aplikasi pulsa', '', 0, 0, '/images/asset-jolona.svg', 3)
+    ('jolona', v_business.id, 'JOLONA', '', '', 0, 0, '/images/asset-jolona.svg', 3)
   on conflict (business_id, id) do nothing;
 
   -- Inisialisasi 2 kategori dasar etalase (tanpa produk dummy)

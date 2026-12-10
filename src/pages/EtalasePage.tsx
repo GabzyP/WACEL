@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CheckCircle2, Minus, Plus, Search } from 'lucide-react';
@@ -12,6 +12,13 @@ import {
 import { MediaThumb } from '@/components/ui/MediaThumb';
 import { ToastNotice } from '@/components/ui/ToastNotice';
 import { db, type ProductRecord } from '@/db';
+import {
+  applyDirectQuantityInput,
+  applyStepperStep,
+  deriveActiveMode,
+  getStepperControlState,
+  type EtalaseCartMode,
+} from '@/lib/etalaseStepper';
 import { formatRupiah } from '@/lib/format';
 import { useToast } from '@/lib/useToast';
 import {
@@ -60,8 +67,10 @@ export function EtalasePage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<EtalaseFilter>('semua');
-  // Negatif = Stok Keluar (penjualan), Positif = Stok Masuk (kulakan)
+  // Negatif = Stok Keluar (penjualan), Positif = Stok Masuk (kulakan), 0 = netral
   const [deltas, setDeltas] = useState<Record<string, number>>({});
+  const [draftInputs, setDraftInputs] = useState<Record<string, string>>({});
+  const focusedModeRef = useRef<EtalaseCartMode>(null);
   const [confirmSheetOpen, setConfirmSheetOpen] = useState(false);
   const [selectedKue, setSelectedKue] = useState<ProductRecord | null>(null);
   const { toastMessage, showToast } = useToast();
@@ -98,21 +107,55 @@ export function EtalasePage() {
     );
   }, [kueProducts, activeFilter, normalizedQuery]);
 
+  const activeMode = useMemo(() => deriveActiveMode(deltas), [deltas]);
+
   const stepQty = (product: ProductRecord, step: -1 | 1) => {
     const stock = product.stock ?? 0;
-    setDeltas((prev) => {
-      const current = prev[product.id] ?? 0;
-      let next = current + step;
-      if (step < 0 && stock === 0 && next < 0) return prev;
-      if (next < -stock) next = -stock;
+    setDeltas((prev) => applyStepperStep(prev, product.id, stock, step));
+    setDraftInputs((prev) => {
+      if (!(product.id in prev)) return prev;
+      const next = { ...prev };
+      delete next[product.id];
+      return next;
+    });
+  };
 
-      const updated = { ...prev };
-      if (next === 0) {
-        delete updated[product.id];
-      } else {
-        updated[product.id] = next;
-      }
-      return updated;
+  const handleDirectInputChange = (product: ProductRecord, rawValue: string) => {
+    const stock = product.stock ?? 0;
+
+    if (rawValue === '') {
+      setDraftInputs((prev) => ({ ...prev, [product.id]: '' }));
+      setDeltas((prev) => {
+        if (!(product.id in prev)) return prev;
+        const next = { ...prev };
+        delete next[product.id];
+        return next;
+      });
+      return;
+    }
+
+    const parsed = Number(rawValue);
+    if (Number.isNaN(parsed)) return;
+
+    const preferredMode = focusedModeRef.current;
+    setDeltas((prev) =>
+      applyDirectQuantityInput(prev, product.id, stock, parsed, preferredMode),
+    );
+    setDraftInputs((prev) => {
+      if (!(product.id in prev)) return prev;
+      const next = { ...prev };
+      delete next[product.id];
+      return next;
+    });
+  };
+
+  const handleDirectInputBlur = (productId: string) => {
+    focusedModeRef.current = null;
+    setDraftInputs((prev) => {
+      if (!(productId in prev)) return prev;
+      const next = { ...prev };
+      delete next[productId];
+      return next;
     });
   };
 
@@ -120,12 +163,10 @@ export function EtalasePage() {
     const items: SelectedStokItem[] = [];
     let totalCount = 0;
     let totalSalesRp = 0;
-    let hasPositive = false;
 
     for (const product of sembakoProducts) {
       const rawDelta = deltas[product.id] ?? 0;
       if (rawDelta !== 0) {
-        if (rawDelta > 0) hasPositive = true;
         const count = Math.abs(rawDelta);
         totalCount += count;
         totalSalesRp += count * product.price;
@@ -133,13 +174,16 @@ export function EtalasePage() {
       }
     }
 
+    const confirmMode: 'stock_in' | 'stock_out' =
+      activeMode === 'in' ? 'stock_in' : 'stock_out';
+
     return {
       items,
       totalCount,
       totalSalesRp,
-      mode: (hasPositive ? 'stock_in' : 'stock_out') as 'stock_out' | 'stock_in',
+      mode: confirmMode,
     };
-  }, [sembakoProducts, deltas]);
+  }, [sembakoProducts, deltas, activeMode]);
 
   const handleConfirmStok = async (payload: StokConfirmPayload) => {
     const txItems = payload.items.map(({ product, count }) => ({
@@ -171,6 +215,7 @@ export function EtalasePage() {
 
     setConfirmSheetOpen(false);
     setDeltas({});
+    setDraftInputs({});
   };
 
   const handleSaveKueOrder = async (payload: PesananKuePayload) => {
@@ -262,7 +307,12 @@ export function EtalasePage() {
               const badge = getStockBadge(product);
               const stock = product.stock ?? 0;
               const rawQty = deltas[product.id] ?? 0;
-              const isMinusDisabled = stock === 0 || rawQty <= -stock;
+              const { isMinusDisabled, isPlusDisabled, isInputDisabled } =
+                getStepperControlState(rawQty, stock, activeMode);
+              const displayInputValue =
+                product.id in draftInputs
+                  ? draftInputs[product.id]
+                  : String(Math.abs(rawQty));
 
               const qtyColorClass =
                 rawQty < 0
@@ -307,15 +357,15 @@ export function EtalasePage() {
                     </div>
                   </div>
 
-                  {/* Stepper only: -, angka jumlah, + (tanpa tombol konfirmasi di kartu) */}
+                  {/* Stepper only: -, input angka jumlah, + (tanpa tombol konfirmasi di kartu) */}
                   <div className="flex items-center justify-between gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
                     <button
                       type="button"
                       disabled={isMinusDisabled}
-                      aria-label={`Kurangi stok ${product.name}`}
+                      aria-label={`Kurangi jumlah ${product.name}`}
                       onClick={() => stepQty(product, -1)}
                       className={[
-                        'w-11 h-11 rounded-sm inline-flex items-center justify-center',
+                        'w-11 h-11 shrink-0 rounded-sm inline-flex items-center justify-center',
                         isMinusDisabled
                           ? 'bg-surface-container text-on-surface-variant opacity-40 cursor-not-allowed'
                           : 'bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change',
@@ -324,20 +374,39 @@ export function EtalasePage() {
                       <Minus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
                     </button>
 
-                    <span
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={activeMode === 'out' ? stock : undefined}
+                      disabled={isInputDisabled}
+                      aria-label={`Jumlah ${product.name}`}
+                      value={displayInputValue}
+                      onFocus={(event) => {
+                        focusedModeRef.current = activeMode;
+                        event.currentTarget.select();
+                      }}
+                      onChange={(event) =>
+                        handleDirectInputChange(product, event.target.value)
+                      }
+                      onBlur={() => handleDirectInputBlur(product.id)}
                       className={[
-                        'font-title text-title-md tabular-nums',
+                        'w-full min-w-0 flex-1 h-11 px-1 text-center rounded-sm bg-transparent border border-transparent focus:border-primary focus:bg-surface-container-low focus:ring-0 focus:outline-none font-title text-title-md tabular-nums no-number-spinner disabled:opacity-40 disabled:cursor-not-allowed',
                         qtyColorClass,
                       ].join(' ')}
-                    >
-                      {Math.abs(rawQty)}
-                    </span>
+                    />
 
                     <button
                       type="button"
-                      aria-label={`Tambah stok ${product.name}`}
+                      disabled={isPlusDisabled}
+                      aria-label={`Tambah jumlah ${product.name}`}
                       onClick={() => stepQty(product, 1)}
-                      className="w-11 h-11 rounded-sm bg-primary-container text-primary hover:bg-primary hover:text-on-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center"
+                      className={[
+                        'w-11 h-11 shrink-0 rounded-sm inline-flex items-center justify-center',
+                        isPlusDisabled
+                          ? 'bg-surface-container text-on-surface-variant opacity-40 cursor-not-allowed'
+                          : 'bg-primary-container text-primary hover:bg-primary hover:text-on-primary active:scale-95 transition-colors duration-state-change',
+                      ].join(' ')}
                     >
                       <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
                     </button>
@@ -429,7 +498,7 @@ export function EtalasePage() {
       )}
 
       {/* Wide Floating Confirmation Button (above bottom nav) */}
-      {hasSelection && (
+      {hasSelection && activeMode !== null && (
         <div className="fixed bottom-[88px] left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[398px] z-20">
           <button
             type="button"
@@ -438,9 +507,9 @@ export function EtalasePage() {
           >
             <CheckCircle2 className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
             <span>
-              {selectionSummary.mode === 'stock_out'
-                ? `Konfirmasi Stok Keluar (${selectionSummary.totalCount} barang)`
-                : `Konfirmasi Stok Masuk (${selectionSummary.totalCount} barang)`}
+              {activeMode === 'in'
+                ? `Konfirmasi Stok Masuk (${selectionSummary.totalCount} barang)`
+                : `Konfirmasi Stok Keluar (${selectionSummary.totalCount} barang)`}
             </span>
           </button>
         </div>

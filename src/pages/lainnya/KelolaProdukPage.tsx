@@ -347,7 +347,6 @@ export function KelolaProdukPage() {
             type="text"
             value={formName}
             onChange={(event) => setFormName(event.target.value)}
-            placeholder="Contoh: Beras Pandan 5 kg"
             className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg text-on-surface focus:border-primary focus:ring-primary"
           />
         </div>
@@ -387,7 +386,6 @@ export function KelolaProdukPage() {
             type="text"
             value={formDesc}
             onChange={(event) => setFormDesc(event.target.value)}
-            placeholder="Contoh: Pulen wangi kemasan karung rapi"
             className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:border-primary focus:ring-primary"
           />
         </div>
@@ -412,7 +410,6 @@ export function KelolaProdukPage() {
               min={0}
               value={formPrice}
               onChange={(event) => setFormPrice(event.target.value)}
-              placeholder="74000"
               className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums text-on-surface focus:border-primary focus:ring-primary"
             />
           </div>
@@ -432,7 +429,6 @@ export function KelolaProdukPage() {
                 min={0}
                 value={formStock}
                 onChange={(event) => setFormStock(event.target.value)}
-                placeholder="12"
                 className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums text-on-surface focus:border-primary focus:ring-primary"
               />
             </div>

@@ -18,7 +18,7 @@ export function createDefaultAssets(): AssetRecord[] {
     {
       id: 'cash',
       name: 'Cash',
-      subtitle: 'Uang tunai di laci',
+      subtitle: '',
       maskedAccount: '',
       initialBalance: 0,
       currentBalance: 0,
@@ -38,7 +38,7 @@ export function createDefaultAssets(): AssetRecord[] {
     {
       id: 'jolona',
       name: 'JOLONA',
-      subtitle: 'Saldo aplikasi pulsa',
+      subtitle: '',
       maskedAccount: '',
       initialBalance: 0,
       currentBalance: 0,

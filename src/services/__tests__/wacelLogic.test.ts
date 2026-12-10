@@ -2,6 +2,12 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db, ensureDatabaseSeeded } from '@/db';
 import { resetSeedPromiseForTest } from '@/db/seed';
+import {
+  applyDirectQuantityInput,
+  applyStepperStep,
+  deriveActiveMode,
+  getStepperControlState,
+} from '@/lib/etalaseStepper';
 import { getAvatarInitial } from '@/lib/format';
 import {
   calculateTodaySummary,
@@ -480,5 +486,54 @@ describe('WACEL Core Financial Logic & Atomic Rollback', () => {
     expect(ops).toContain('transactions:delete');
     expect(ops).toContain('debts:upsert');
     expect(ops).toContain('debts:delete');
+  });
+
+  it('menjaga mode Stok Masuk & Stok Keluar Etalase tanpa bug perpindahan mode lintas 0 serta mendukung input langsung', () => {
+    // 1. Mode netral (null): stok 0 -> tombol '-' nonaktif, '+' aktif memulai mode 'in'
+    let deltas: Record<string, number> = {};
+    expect(deriveActiveMode(deltas)).toBeNull();
+    expect(getStepperControlState(0, 0, null).isMinusDisabled).toBe(true);
+    expect(getStepperControlState(0, 0, null).isPlusDisabled).toBe(false);
+
+    // Tambah stok masuk untuk barang Habis (stok 0) sebanyak 2 -> activeMode 'in'
+    deltas = applyStepperStep(deltas, 'prod-habis', 0, 1);
+    deltas = applyStepperStep(deltas, 'prod-habis', 0, 1);
+    expect(deltas['prod-habis']).toBe(2);
+    expect(deriveActiveMode(deltas)).toBe('in');
+
+    // Tombol '-' tetap aktif meski stok 0 karena delta > 0, lalu berhenti di 0 (tidak lewat negatif)
+    expect(getStepperControlState(2, 0, 'in').isMinusDisabled).toBe(false);
+    deltas = applyStepperStep(deltas, 'prod-habis', 0, -1);
+    expect(deltas['prod-habis']).toBe(1);
+    expect(deriveActiveMode(deltas)).toBe('in');
+    deltas = applyStepperStep(deltas, 'prod-habis', 0, -1);
+    expect(deltas['prod-habis']).toBeUndefined();
+    expect(deriveActiveMode(deltas)).toBeNull();
+
+    // 2. Mode 'out': kurangi stok barang berstok 3 hingga batas -3, lalu klik '+' hanya kembali ke 0
+    deltas = applyStepperStep(deltas, 'prod-a', 3, -1);
+    deltas = applyStepperStep(deltas, 'prod-a', 3, -1);
+    deltas = applyStepperStep(deltas, 'prod-a', 3, -1);
+    deltas = applyStepperStep(deltas, 'prod-a', 3, -1); // clamped di -3
+    expect(deltas['prod-a']).toBe(-3);
+    expect(deriveActiveMode(deltas)).toBe('out');
+    expect(getStepperControlState(-3, 3, 'out').isMinusDisabled).toBe(true);
+    expect(getStepperControlState(-3, 3, 'out').isPlusDisabled).toBe(false);
+
+    // Produk lain di mode 'out' yang masih 0 tidak boleh klik '+' (mencegah pindah mode)
+    expect(getStepperControlState(0, 5, 'out').isPlusDisabled).toBe(true);
+    deltas = applyStepperStep(deltas, 'prod-b', 5, 1);
+    expect(deltas['prod-b']).toBeUndefined();
+
+    // Input langsung N di mode 'out' ter-clamp ke -min(N, stokTersedia)
+    deltas = applyDirectQuantityInput(deltas, 'prod-b', 5, 12, 'out');
+    expect(deltas['prod-b']).toBe(-5);
+    expect(deriveActiveMode(deltas)).toBe('out');
+
+    // Input langsung N di mode netral memulai mode 'in' (+N)
+    deltas = {};
+    deltas = applyDirectQuantityInput(deltas, 'prod-habis', 0, 15, null);
+    expect(deltas['prod-habis']).toBe(15);
+    expect(deriveActiveMode(deltas)).toBe('in');
   });
 });

@@ -134,7 +134,6 @@ export function ProfilUsahaPage() {
               type="text"
               value={businessName}
               onChange={(event) => setBusinessName(event.target.value)}
-              placeholder="Contoh: Warung Berkah"
               className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg text-on-surface focus:border-primary focus:ring-primary"
             />
           </div>
@@ -151,7 +150,6 @@ export function ProfilUsahaPage() {
               type="text"
               value={address}
               onChange={(event) => setAddress(event.target.value)}
-              placeholder="Alamat warung atau toko Anda"
               className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:border-primary focus:ring-primary"
             />
           </div>
@@ -168,7 +166,6 @@ export function ProfilUsahaPage() {
               type="text"
               value={openHours}
               onChange={(event) => setOpenHours(event.target.value)}
-              placeholder="Contoh: 06.00 - 21.00"
               className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg tabular-nums text-on-surface focus:border-primary focus:ring-primary"
             />
           </div>

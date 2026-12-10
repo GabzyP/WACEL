@@ -77,9 +77,11 @@ export function KelolaAsetPage() {
                   <h2 className="font-title text-title-lg text-on-surface">
                     {asset.name}
                   </h2>
-                  <p className="font-label text-label-md text-on-surface-variant tabular-nums">
-                    {asset.subtitle}
-                  </p>
+                  {asset.id === 'bri' && asset.subtitle && (
+                    <p className="font-label text-label-md text-on-surface-variant tabular-nums">
+                      {asset.subtitle}
+                    </p>
+                  )}
                 </div>
               </div>
 

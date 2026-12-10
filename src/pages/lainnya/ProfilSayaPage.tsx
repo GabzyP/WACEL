@@ -112,7 +112,6 @@ export function ProfilSayaPage() {
             type="text"
             value={fullName}
             onChange={(event) => setFullName(event.target.value)}
-            placeholder="Masukkan nama Anda"
             className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg text-on-surface focus:border-primary focus:ring-primary"
           />
         </div>
@@ -129,7 +128,6 @@ export function ProfilSayaPage() {
             type="tel"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
-            placeholder="Contoh: 0812-3456-7890"
             className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg tabular-nums text-on-surface focus:border-primary focus:ring-primary"
           />
         </div>
