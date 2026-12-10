@@ -1,0 +1,503 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Etalase — MAMAK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#1E3A8A',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#1E293B',
+        'income': '#15803D',
+        'on-income': '#FFFFFF',
+        'income-container': '#DCFCE7',
+        'on-income-container': '#14532D',
+        'expense': '#C81E1E',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FEE2E2',
+        'on-expense-container': '#7F1D1D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#C81E1E',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'background': '#F5F7FA',
+        'on-background': '#0F172A',
+        'surface': '#F5F7FA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#475569',
+        'outline': '#637389',
+        'outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface flex flex-col pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Greeting Header Row -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <div class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-headline-md shrink-0">
+          S
+        </div>
+        <div class="min-w-0">
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface leading-tight">Halo, Ibu Siti</h1>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Selasa, 9 Des 2026</p>
+        </div>
+      </div>
+      <button type="button" aria-label="Notifikasi" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="relative w-12 h-12 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bell" class="lucide lucide-bell w-5 h-5" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg>
+        <span class="absolute top-3 right-3 w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-section">
+
+      <!-- Search Input -->
+      <div class="relative">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" class="lucide lucide-search w-5 h-5 text-on-surface-variant absolute left-gutter-lg top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+        <input type="search" id="search-etalase" oninput="filterProducts()" placeholder="Cari sembako atau kue..." class="w-full min-h-[48px] pl-12 pr-gutter-lg py-gutter-md rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-primary">
+      </div>
+
+      <!-- Category Filter Pills: Semua / Sembako / Kue -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+        <div role="tablist" aria-label="Kategori etalase" class="flex items-center gap-gutter-sm">
+          <button role="tab" type="button" data-filter="semua" aria-selected="true" onclick="selectCategory(&#39;semua&#39;, this)" class="cat-tab min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary transition-colors duration-state-change shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Semua</span>
+          </button>
+          <button role="tab" type="button" data-filter="sembako" aria-selected="false" onclick="selectCategory(&#39;sembako&#39;, this)" class="cat-tab min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-colors duration-state-change shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Sembako</span>
+          </button>
+          <button role="tab" type="button" data-filter="kue" aria-selected="false" onclick="selectCategory(&#39;kue&#39;, this)" class="cat-tab min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-colors duration-state-change shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Kue</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Section 1: Produk Sembako (2-column grid) -->
+      <section id="section-sembako" aria-label="Produk Sembako" class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Warung</h2>
+
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <!-- Sembako 1: Beras (Normal Stock) -->
+          <article data-category="sembako" data-name="beras pandan wangi 5 kg" data-price="74000" data-stock="12" data-component-id="card-sembako" data-component-type="card" data-component-variant="elevated" class="product-card bg-surface-container-lowest rounded-lg p-gutter-md shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col justify-between gap-gutter-sm h-full">
+            <div class="flex flex-col gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAamvnYKoerNRvloDhzp12-lDi4qGE7cAq5t7UR895syVYWsPSZx2Y4GIkWZdKl8qKvqvY1Vpweyy6TBGPdEkhI2xg36v43RjP5kffuD98SMxGRU3pxzITcma3nQG-S1MAPj5JD4jSjcKhq4x-UphssPlll8PYO6XMEim-V3J1zB8cmpd47ZkIA0Yt-3nSmujT-2-C0BJR7qqqtrVxIHZ_asByG2OIjEN-61Jl46XxiGEJt5Qtr4A" alt="Beras Pandan Wangi 5 kg" class="w-full aspect-[4/3] object-cover rounded-sm bg-surface-container">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Beras Pandan 5 kg</h3>
+                <p data-design-text-token="label-md" class="font-body text-label-md text-on-surface-variant line-clamp-2">Pulen wangi kemasan karung rapi</p>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">Rp 74.000</p>
+                <div>
+                  <span class="inline-block px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm">Stok: 12</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+              <button type="button" aria-label="Kurangi stok Beras Pandan 5 kg" onclick="stepQty(this, -1)" class="btn-minus w-11 h-11 rounded-sm bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change inline-flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus" class="lucide lucide-minus w-4 h-4" aria-hidden="true"><path d="M5 12h14"></path></svg>
+              </button>
+              <span data-design-text-token="title-md" class="qty-val font-title text-title-md text-on-surface tabular-nums">0</span>
+              <button type="button" aria-label="Tambah stok Beras Pandan 5 kg" onclick="stepQty(this, 1)" class="btn-plus w-11 h-11 rounded-sm bg-primary-container text-primary hover:bg-primary hover:text-on-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-4 h-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Sembako 2: Minyak Goreng (Stok menipis yellow badge) -->
+          <article data-category="sembako" data-name="minyak goreng kita 2 liter" data-price="34000" data-stock="3" data-component-id="card-sembako" data-component-type="card" data-component-variant="elevated" class="product-card bg-surface-container-lowest rounded-lg p-gutter-md shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col justify-between gap-gutter-sm h-full">
+            <div class="flex flex-col gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCC_HMeayota8Ld9Ab7VNATdAE1RV8SdT4VcDKWmV9tROTkTmXQwv8fEZweXYGpOHzmhOSmp4tcZO10HsFzTH89DCqXiISGb-UryWxO9nXq-Rb4aza_EqfHOjkzG0wpCG_k4AxGCnz3oefjretUzI87mMhb4xAtCc6svXA65AY-pelE8n-APAv63Wf_JyW7w4_fnoaJrD_0Kn3YcciLYS6t2ZxTfdy1mBEct1i0Ruf7ENdvwe0H2XiT" alt="Minyak Goreng Kita 2 L" class="w-full aspect-[4/3] object-cover rounded-sm bg-surface-container">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Minyak Kita 2 L</h3>
+                <p data-design-text-token="label-md" class="font-body text-label-md text-on-surface-variant line-clamp-2">Minyak goreng pouch kemasan 2 liter</p>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">Rp 34.000</p>
+                <div>
+                  <span class="inline-block px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Stok menipis</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+              <button type="button" aria-label="Kurangi stok Minyak Kita 2 L" onclick="stepQty(this, -1)" class="btn-minus w-11 h-11 rounded-sm bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change inline-flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus" class="lucide lucide-minus w-4 h-4" aria-hidden="true"><path d="M5 12h14"></path></svg>
+              </button>
+              <span data-design-text-token="title-md" class="qty-val font-title text-title-md text-on-surface tabular-nums">0</span>
+              <button type="button" aria-label="Tambah stok Minyak Kita 2 L" onclick="stepQty(this, 1)" class="btn-plus w-11 h-11 rounded-sm bg-primary-container text-primary hover:bg-primary hover:text-on-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-4 h-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Sembako 3: Gas Elpiji 3 kg (Habis, "-" disabled) -->
+          <article data-category="sembako" data-name="gas elpiji 3 kg" data-price="21000" data-stock="0" data-component-id="card-sembako" data-component-type="card" data-component-variant="elevated" class="product-card bg-surface-container-lowest rounded-lg p-gutter-md shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col justify-between gap-gutter-sm h-full">
+            <div class="flex flex-col gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC3OjCqbmnXsFanJUfv97vDY-0CVg1JhSQH6ZOY32gC8JmFYGiLkNg5eykOfQPZnGbaGwrX4z1KZS9l0VR_a4gjgf8QW2TLo-oriuL39v-OkWNSWlnvEPYNKBFaHIQwBr_zxyu-bSu5ux6oaQqHGOn6dFDGuhwpaMRq6oG-gsy5q083hFHZuYFGJSZhMgiZ4A24LLvCoXZcgDwjn_GyKMS2x6d6lgkOgzHAwM0ZqemCGg-1Qw" alt="Gas Elpiji 3 kg" class="w-full aspect-[4/3] object-cover rounded-sm bg-surface-container">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Gas Elpiji 3 kg</h3>
+                <p data-design-text-token="label-md" class="font-body text-label-md text-on-surface-variant line-clamp-2">Tabung gas melon isi ulang</p>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">Rp 21.000</p>
+                <div>
+                  <span class="inline-block px-gutter-sm py-gutter-xs rounded-full bg-expense-container text-on-expense-container font-label text-label-sm">Habis</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+              <button type="button" disabled aria-label="Kurangi stok Gas Elpiji 3 kg" onclick="stepQty(this, -1)" class="btn-minus w-11 h-11 rounded-sm bg-surface-container text-on-surface-variant opacity-40 cursor-not-allowed inline-flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus" class="lucide lucide-minus w-4 h-4" aria-hidden="true"><path d="M5 12h14"></path></svg>
+              </button>
+              <span data-design-text-token="title-md" class="qty-val font-title text-title-md text-on-surface tabular-nums">0</span>
+              <button type="button" aria-label="Tambah stok Gas Elpiji 3 kg" onclick="stepQty(this, 1)" class="btn-plus w-11 h-11 rounded-sm bg-primary-container text-primary hover:bg-primary hover:text-on-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-4 h-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Sembako 4: Telur Ayam Negeri -->
+          <article data-category="sembako" data-name="telur ayam negeri 1 kg" data-price="28000" data-stock="18" data-component-id="card-sembako" data-component-type="card" data-component-variant="elevated" class="product-card bg-surface-container-lowest rounded-lg p-gutter-md shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col justify-between gap-gutter-sm h-full">
+            <div class="flex flex-col gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD1pIciHOQo4Yx3eNokJ9-hnrhl-78APOUEKfr_Z3F_SbLXRPcZjmsdW38WnL4BkQoP2de_ZRkZ3Uic5iJyXF7WSoT1TDrtDfUZ1tRA8rA_8-XYwXJhT2W94ZoSf3dEqiDWy7dlOo8C3JYr8vxYMl62hSPqr-Bjw_ITMeI-6MAech2hsf439fHif0drt4NZ-tw9JLArkYp4V08u37dr-TdxvPQEmnSFyzlcFh9vdFJ46YBi3lc" alt="Telur Ayam 1 kg" class="w-full aspect-[4/3] object-cover rounded-sm bg-surface-container">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Telur Ayam 1 kg</h3>
+                <p data-design-text-token="label-md" class="font-body text-label-md text-on-surface-variant line-clamp-2">Telur segar pilihan isi ±16 butir</p>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">Rp 28.000</p>
+                <div>
+                  <span class="inline-block px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm">Stok: 18</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+              <button type="button" aria-label="Kurangi stok Telur Ayam 1 kg" onclick="stepQty(this, -1)" class="btn-minus w-11 h-11 rounded-sm bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change inline-flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minus" class="lucide lucide-minus w-4 h-4" aria-hidden="true"><path d="M5 12h14"></path></svg>
+              </button>
+              <span data-design-text-token="title-md" class="qty-val font-title text-title-md text-on-surface tabular-nums">0</span>
+              <button type="button" aria-label="Tambah stok Telur Ayam 1 kg" onclick="stepQty(this, 1)" class="btn-plus w-11 h-11 rounded-sm bg-primary-container text-primary hover:bg-primary hover:text-on-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-4 h-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 2: Kue Pesanan (2-column grid, NO stock label, NO +/- stepper) -->
+      <section id="section-kue" aria-label="Kue Pesanan" class="flex flex-col gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Pesanan Kue</h2>
+
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <!-- Kue 1: Bolu Pandan Keju -->
+          <article data-category="kue" data-name="bolu pandan keju" data-component-id="card-kue" data-component-type="card" data-component-variant="action" class="product-card bg-surface-container-lowest rounded-lg p-gutter-md shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col justify-between gap-gutter-sm h-full">
+            <div class="flex flex-col gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBRaL4eDPxWMixaLk1y7gfN-6mvNnMDkHTco-TZw_0TNhlk-X9U7YWuyPkfkyXoE-aku_xhV-u4q4ORJV8a2m3wOpNQF0nuVYx_YybFWLHbaeMiSnWKHGuNABKKTblm9810wP-VUAicK6eRg8K68IMShb7ordKlnTjJFu1xbf6ubCTrBPKP4t9dRtyxP2HPR3eCBsISFsgAEKnQZgbBUzcp50kIQnDlasYudMhEjFTAQRGA2Xbj" alt="Bolu Pandan Keju" class="w-full aspect-[4/3] object-cover rounded-sm bg-surface-container">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Bolu Pandan Keju</h3>
+                <p data-design-text-token="label-md" class="font-body text-label-md text-on-surface-variant line-clamp-2">Loyang bulat 22 cm, tabur keju parut</p>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">Rp 75.000</p>
+              </div>
+            </div>
+
+            <button type="button" class="w-full min-h-[44px] rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-4 h-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+              <span data-design-text-token="label-lg">Pesanan</span>
+            </button>
+          </article>
+
+          <!-- Kue 2: Risoles Mayo -->
+          <article data-category="kue" data-name="risoles mayo isi 10" data-component-id="card-kue" data-component-type="card" data-component-variant="action" class="product-card bg-surface-container-lowest rounded-lg p-gutter-md shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col justify-between gap-gutter-sm h-full">
+            <div class="flex flex-col gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDAHoL4zeKHwKJowW8zW3ySqZOP8lF1zigRNb157yoIn68KfdOQFWRvrRTg-HImFyySFPbyuyiiorE4pD1KzyoSK1vkYRzzqEjc3WbwqnMxBvD0f82ZNOF2NvBUqqQHth-nRH2KVluBXqXC8hUExIlUMTUMGvnvlCk5jEwgWVm7n84mfTlNcQQIf3qJ8w6VVmvUIhGZheAPhScF0QzgbTyxPdaqkXOYuMk55Y0f3uk4mS05N8Hk5g" alt="Risoles Mayo Isi 10" class="w-full aspect-[4/3] object-cover rounded-sm bg-surface-container">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-snug">Risoles Mayo (10)</h3>
+                <p data-design-text-token="label-md" class="font-body text-label-md text-on-surface-variant line-clamp-2">Isi smoked beef, telur, dan mayo gurih</p>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">Rp 35.000</p>
+              </div>
+            </div>
+
+            <button type="button" class="w-full min-h-[44px] rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="plus" class="lucide lucide-plus w-4 h-4" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+              <span data-design-text-token="label-lg">Pesanan</span>
+            </button>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Wide Floating Confirmation Button (above bottom nav) -->
+    <div id="floating-confirm-wrap" class="hidden fixed bottom-[88px] left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[398px] z-20">
+      <button type="button" id="floating-confirm-btn" onclick="openConfirmSheet()" class="w-full min-h-[52px] px-gutter-xl py-gutter-md rounded-lg bg-primary text-on-primary shadow-[0_8px_24px_rgba(29,78,216,0.3)] hover:bg-on-primary-container active:scale-[0.98] transition-transform duration-state-change font-title text-title-md flex items-center justify-center gap-gutter-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" class="lucide lucide-check-circle-2 w-5 h-5" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+        <span id="floating-confirm-label">Konfirmasi Stok Keluar (0 barang)</span>
+      </button>
+    </div>
+
+    <!-- Fixed 4-Tab Bottom Navigation -->
+    <nav aria-label="Navigasi Utama" class="fixed bottom-0 left-0 right-0 z-30 bg-surface-container-lowest border-t border-outline-variant shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+      <div class="max-w-[430px] mx-auto grid grid-cols-4 h-[76px] px-gutter-sm">
+        <a href="../ringkasan/Ringkasan.html" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <div class="px-gutter-lg py-gutter-xs rounded-full">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout-dashboard" class="lucide lucide-layout-dashboard w-5 h-5" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Ringkasan</span>
+        </a>
+        <a href="../etalase/Etalase.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs text-primary">
+          <div class="px-gutter-lg py-gutter-xs rounded-full bg-primary-container">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="store" class="lucide lucide-store w-5 h-5" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path><path d="M2 7h20"></path><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"></path></svg>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Etalase</span>
+        </a>
+        <a href="../aset/Aset.html" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <div class="px-gutter-lg py-gutter-xs rounded-full">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="wallet" class="lucide lucide-wallet w-5 h-5" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Aset</span>
+        </a>
+        <a href="../lainnya/Lainnya.html" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <div class="px-gutter-lg py-gutter-xs rounded-full">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout-grid" class="lucide lucide-layout-grid w-5 h-5" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Lainnya</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Confirmation Bottom Sheet -->
+    <div id="confirm-sheet" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-end justify-center" onclick="if(event.target===this)closeConfirmSheet()">
+      <div class="w-full max-w-[430px] bg-surface-container-lowest rounded-t-xl p-gutter-xl flex flex-col gap-gutter-lg shadow-xl">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <h2 id="sheet-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Konfirmasi Stok Keluar</h2>
+          <button type="button" onclick="closeConfirmSheet()" aria-label="Tutup" class="w-12 h-12 rounded-full bg-surface-container text-on-surface flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x w-5 h-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          </button>
+        </div>
+
+        <!-- Selected Items Summary -->
+        <div id="sheet-items" class="bg-surface-container-low rounded-md p-gutter-md flex flex-col gap-gutter-sm divide-y divide-outline-variant">
+        </div>
+
+        <!-- Total Amount (Auto for Stok Keluar, Manual input for Stok Masuk) -->
+        <div id="total-out-wrap" class="flex items-center justify-between bg-income-container rounded-md px-gutter-lg py-gutter-md">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-income-container">Total Penjualan</span>
+          <span id="sheet-total-out" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-income-container tabular-nums">Rp 0</span>
+        </div>
+
+        <div id="total-in-wrap" class="hidden flex flex-col gap-gutter-xs">
+          <label for="input-struk" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Total Belanja Sesuai Struk</label>
+          <input id="input-struk" type="number" placeholder="Contoh: 250000" class="w-full min-h-[48px] px-gutter-lg py-gutter-md rounded-md bg-surface-container-lowest border border-outline-variant text-title-md text-on-surface tabular-nums focus:border-primary focus:ring-primary">
+        </div>
+
+        <!-- Required Asset Selector -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Pilih Aset <span class="text-expense">*</span></span>
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <button type="button" onclick="selectAsset(this)" class="asset-btn min-h-[48px] rounded-md bg-primary text-on-primary font-label text-label-lg">Cash</button>
+            <button type="button" onclick="selectAsset(this)" class="asset-btn min-h-[48px] rounded-md bg-surface-container text-on-surface font-label text-label-lg">BRI</button>
+            <button type="button" onclick="selectAsset(this)" class="asset-btn min-h-[48px] rounded-md bg-surface-container text-on-surface font-label text-label-lg">JOLONA</button>
+          </div>
+          <p id="asset-helper" data-design-text-token="label-md" class="font-label text-label-md text-income mt-gutter-xs">Saldo aset terpilih akan bertambah</p>
+        </div>
+
+        <!-- Optional Notes -->
+        <div class="flex flex-col gap-gutter-xs">
+          <input id="input-notes" type="text" placeholder="Tambahkan catatan…" class="w-full min-h-[48px] px-gutter-lg py-gutter-md rounded-md bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-primary">
+        </div>
+
+        <!-- Bottom Action Buttons -->
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <button type="button" onclick="closeConfirmSheet()" class="min-h-[52px] rounded-md bg-surface-container text-on-surface font-label text-label-lg">
+            Batal
+          </button>
+          <button type="button" onclick="closeConfirmSheet()" class="min-h-[52px] rounded-md bg-primary text-on-primary font-label text-label-lg shadow-sm">
+            Simpan Transaksi
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script>
+    let activeCat = 'semua';
+    function selectCategory(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.cat-tab').forEach(el => {
+        el.setAttribute('aria-selected', 'false');
+        el.className = 'cat-tab min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container transition-colors duration-state-change shrink-0';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'cat-tab min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary transition-colors duration-state-change shrink-0';
+      filterProducts();
+    }
+
+    function filterProducts() {
+      const q = document.getElementById('search-etalase').value.toLowerCase().trim();
+      document.getElementById('section-sembako').classList.toggle('hidden', activeCat === 'kue');
+      document.getElementById('section-kue').classList.toggle('hidden', activeCat === 'sembako');
+      document.querySelectorAll('.product-card').forEach(card => {
+        const matchCat = activeCat === 'semua' || card.dataset.category === activeCat;
+        const matchText = !q || card.dataset.name.includes(q);
+        card.classList.toggle('hidden', !(matchCat && matchText));
+      });
+    }
+
+    function stepQty(btn, delta) {
+      const card = btn.closest('.product-card');
+      const qtyEl = card.querySelector('.qty-val');
+      const stock = parseInt(card.dataset.stock || '0', 10);
+      let current = parseInt(qtyEl.dataset.raw || '0', 10);
+      let next = current + delta;
+      if (delta < 0 && stock === 0 && next < 0) return;
+      if (next < -stock) next = -stock;
+      qtyEl.dataset.raw = String(next);
+      qtyEl.textContent = String(Math.abs(next));
+      qtyEl.className = next < 0
+        ? 'qty-val font-title text-title-md text-expense tabular-nums'
+        : next > 0
+          ? 'qty-val font-title text-title-md text-income tabular-nums'
+          : 'qty-val font-title text-title-md text-on-surface tabular-nums';
+      updateFloatingButton();
+    }
+
+    function updateFloatingButton() {
+      let totalCount = 0;
+      let direction = 0;
+      document.querySelectorAll('.qty-val').forEach(el => {
+        const val = parseInt(el.dataset.raw || '0', 10);
+        if (val !== 0) {
+          totalCount += Math.abs(val);
+          direction = val < 0 ? -1 : 1;
+        }
+      });
+      const wrap = document.getElementById('floating-confirm-wrap');
+      const label = document.getElementById('floating-confirm-label');
+      if (totalCount > 0) {
+        wrap.classList.remove('hidden');
+        label.textContent = direction < 0
+          ? `Konfirmasi Stok Keluar (${totalCount} barang)`
+          : `Konfirmasi Stok Masuk (${totalCount} barang)`;
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function openConfirmSheet() {
+      const itemsWrap = document.getElementById('sheet-items');
+      itemsWrap.innerHTML = '';
+      let totalRp = 0;
+      let isStockOut = true;
+      document.querySelectorAll('.product-card[data-category="sembako"]').forEach(card => {
+        const qtyEl = card.querySelector('.qty-val');
+        const val = parseInt(qtyEl.dataset.raw || '0', 10);
+        if (val !== 0) {
+          if (val > 0) isStockOut = false;
+          const count = Math.abs(val);
+          const price = parseInt(card.dataset.price || '0', 10);
+          totalRp += count * price;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between pt-gutter-xs first:pt-0';
+          row.innerHTML = `<span class="font-body text-body-md text-on-surface">${card.querySelector('h3').textContent} × ${count}</span><span class="font-title text-title-md text-on-surface tabular-nums">Rp ${(count * price).toLocaleString('id-ID')}</span>`;
+          itemsWrap.appendChild(row);
+        }
+      });
+
+      document.getElementById('sheet-heading').textContent = isStockOut ? 'Konfirmasi Stok Keluar' : 'Konfirmasi Stok Masuk';
+      document.getElementById('total-out-wrap').classList.toggle('hidden', !isStockOut);
+      document.getElementById('total-in-wrap').classList.toggle('hidden', isStockOut);
+      document.getElementById('sheet-total-out').textContent = 'Rp ' + totalRp.toLocaleString('id-ID');
+      const helper = document.getElementById('asset-helper');
+      helper.textContent = isStockOut ? 'Saldo aset terpilih akan bertambah' : 'Saldo aset terpilih akan berkurang';
+      helper.className = isStockOut ? 'font-label text-label-md text-income mt-gutter-xs' : 'font-label text-label-md text-expense mt-gutter-xs';
+      document.getElementById('confirm-sheet').classList.remove('hidden');
+    }
+
+    function closeConfirmSheet() {
+      document.getElementById('confirm-sheet').classList.add('hidden');
+    }
+
+    function selectAsset(btn) {
+      document.querySelectorAll('.asset-btn').forEach(el => {
+        el.className = 'asset-btn min-h-[48px] rounded-md bg-surface-container text-on-surface font-label text-label-lg';
+      });
+      btn.className = 'asset-btn min-h-[48px] rounded-md bg-primary text-on-primary font-label text-label-lg';
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Aset — MAMAK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#1E3A8A',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#1E293B',
+        'income': '#15803D',
+        'on-income': '#FFFFFF',
+        'income-container': '#DCFCE7',
+        'on-income-container': '#14532D',
+        'expense': '#C81E1E',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FEE2E2',
+        'on-expense-container': '#7F1D1D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#C81E1E',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'background': '#F5F7FA',
+        'on-background': '#0F172A',
+        'surface': '#F5F7FA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#475569',
+        'outline': '#637389',
+        'outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sub-page Top Bar (Back Arrow + Title) -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center gap-gutter-sm">
+      <a href="../lainnya/Lainnya.html" aria-label="Kembali ke Lainnya" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="w-11 h-11 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+      </a>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Kelola Aset</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Helper Warning -->
+      <div class="bg-warning-container rounded-md px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-on-warning-container shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p data-design-text-token="label-md" class="font-label text-label-md text-on-warning-container">Mengubah Saldo Awal akan menghitung ulang Total Semua Aset secara otomatis.</p>
+      </div>
+
+      <!-- Exact 3 Asset Cards: Cash, BRI ••••1234, JOLONA -->
+      <section aria-label="Daftar Aset" class="flex flex-col gap-gutter-md">
+
+        <!-- 1. Cash -->
+        <article class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC6FI9sKRiHdyM5gxpKfnm1JxOWShRZbPcAl2rbIARll0xNSLDa5hCzS5yjgN4_RDKlZB2TvZ8PuOQi8WsGq5x20ZymC01U5TRkSmX7lyVWh2aaSYV_lou-nXWgaTVQyVvcPz-iJTofpURWRDp4OxvY2wuwwCoy0-ico0wBu3qCS4TQcbnmjCP_hApAsBnzI7QoC739P3IBVL2gK7Y8BtEAOkdnAEBlU8LWF8wf55lW_c3o" alt="Cash" class="w-11 h-11 rounded-md object-cover bg-surface-container border border-outline-variant/60 shrink-0">
+              <div class="min-w-0">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Cash</h2>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Uang tunai di laci</p>
+              </div>
+            </div>
+            <button type="button" onclick="openAsetSheet({ name: &#39;Cash&#39;, masked: &#39;&#39;, hasMasked: false, initial: &#39;3040000&#39; })" class="min-h-[44px] px-gutter-md rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-md inline-flex items-center gap-gutter-xs shrink-0">
+              <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Edit</span>
+            </button>
+          </div>
+          <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Saldo Awal</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">Rp 3.040.000</span>
+          </div>
+        </article>
+
+        <!-- 2. BRI ••••1234 -->
+        <article class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDni0m8vlmFoC82aw0gpSkDAN9vgan2xEyNq_DTiM1Yu9_sqc1WvWVHjg4hxCGY7utZ6YuZmAz0dtNMUxbTRwJvLGWQkbu5GVnFFAoO80S6pOAD1VgcW-3XV1Fj0UJ4kW3RXeA3ZV1MaQt_slqFLWLYDuk8pBCIEXGDEzyr1pP42-yhirz2m3RMLw0I7_wu--qPsYE_Fz7ms_jlirElKfyrPtPAFKZSX2Kz9OU5aD2dpU0" alt="BRI" class="w-11 h-11 rounded-md object-cover bg-surface-container border border-outline-variant/60 shrink-0">
+              <div class="min-w-0">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">BRI</h2>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">BRI ••••1234</p>
+              </div>
+            </div>
+            <button type="button" onclick="openAsetSheet({ name: &#39;BRI&#39;, masked: &#39;BRI ••••1234&#39;, hasMasked: true, initial: &#39;13200000&#39; })" class="min-h-[44px] px-gutter-md rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-md inline-flex items-center gap-gutter-xs shrink-0">
+              <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Edit</span>
+            </button>
+          </div>
+          <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Saldo Awal</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">Rp 13.200.000</span>
+          </div>
+        </article>
+
+        <!-- 3. JOLONA -->
+        <article class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAKWnqi1eBUymahTfwXoOacCA9ot5kJQQL_RpLGV9jocaRnL8OUOGQnzsh8qLl3Q5R380SN1SJHajVd1vw7Gec0V5kJP6PVSnx1oKtqptUCUpLKXacu5WIWOXPFc66zyPcKvGm7uNifzlk6RBhD5ZjYJqy9hdVSQ62aFDVRyJRZDw7B_t-5zDQx-QxclI5ryUEaes9qrGs1Miqkmt-YcaNrlNTCVAaZJXd3SCAdz0JnVo65wHNy" alt="JOLONA" class="w-11 h-11 rounded-md object-cover bg-surface-container border border-outline-variant/60 shrink-0">
+              <div class="min-w-0">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">JOLONA</h2>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Saldo aplikasi pulsa</p>
+              </div>
+            </div>
+            <button type="button" onclick="openAsetSheet({ name: &#39;JOLONA&#39;, masked: &#39;&#39;, hasMasked: false, initial: &#39;2225000&#39; })" class="min-h-[44px] px-gutter-md rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-md inline-flex items-center gap-gutter-xs shrink-0">
+              <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Edit</span>
+            </button>
+          </div>
+          <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Saldo Awal</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">Rp 2.225.000</span>
+          </div>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- Bottom Sheet: Edit Aset -->
+    <div id="aset-sheet" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-end justify-center" onclick="if(event.target===this)closeAsetSheet()">
+      <div class="w-full max-w-[430px] bg-surface-container-lowest rounded-t-xl p-gutter-xl flex flex-col gap-gutter-md shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Edit Aset</h2>
+          <button type="button" onclick="closeAsetSheet()" aria-label="Tutup" class="w-11 h-11 rounded-full bg-surface-container text-on-surface flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="aset-name-input" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nama Tampilan Aset</label>
+          <input id="aset-name-input" type="text" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg focus:border-primary focus:ring-primary">
+        </div>
+
+        <div id="aset-masked-wrap" class="hidden flex flex-col gap-gutter-xs">
+          <label for="aset-masked-input" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Label Nomor Rekening</label>
+          <input id="aset-masked-input" type="text" placeholder="BRI ••••1234" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg tabular-nums focus:border-primary focus:ring-primary">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="aset-initial-input" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Saldo Awal (Rp)</label>
+          <input id="aset-initial-input" type="number" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums focus:border-primary focus:ring-primary">
+        </div>
+
+        <div class="bg-warning-container rounded-md px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+          <i data-lucide="info" class="w-4 h-4 text-on-warning-container shrink-0 mt-0.5" aria-hidden="true"></i>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-warning-container">Mengubah saldo awal akan menghitung ulang Total Semua Aset.</p>
+        </div>
+
+        <button type="button" onclick="closeAsetSheet()" class="w-full min-h-[52px] rounded-md bg-primary text-on-primary font-label text-label-lg shadow-sm mt-gutter-xs">
+          Simpan Perubahan
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function openAsetSheet(data) {
+      document.getElementById('aset-name-input').value = data.name;
+      document.getElementById('aset-initial-input').value = data.initial;
+      const maskedWrap = document.getElementById('aset-masked-wrap');
+      const maskedInput = document.getElementById('aset-masked-input');
+      if (data.hasMasked) {
+        maskedWrap.classList.remove('hidden');
+        maskedInput.value = data.masked;
+      } else {
+        maskedWrap.classList.add('hidden');
+      }
+      document.getElementById('aset-sheet').classList.remove('hidden');
+    }
+    function closeAsetSheet() {
+      document.getElementById('aset-sheet').classList.add('hidden');
+    }
+  </script>
+
+
+</body></html>

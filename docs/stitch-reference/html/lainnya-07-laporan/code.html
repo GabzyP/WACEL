@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan — MAMAK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#1E3A8A',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#1E293B',
+        'income': '#15803D',
+        'on-income': '#FFFFFF',
+        'income-container': '#DCFCE7',
+        'on-income-container': '#14532D',
+        'expense': '#C81E1E',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FEE2E2',
+        'on-expense-container': '#7F1D1D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#C81E1E',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'background': '#F5F7FA',
+        'on-background': '#0F172A',
+        'surface': '#F5F7FA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#475569',
+        'outline': '#637389',
+        'outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sub-page Top Bar (Back Arrow + Title + Export/Download Icon) -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../lainnya/Lainnya.html" aria-label="Kembali ke Lainnya" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="w-11 h-11 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+          <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+        </a>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Laporan</h1>
+      </div>
+
+      <button type="button" aria-label="Unduh Laporan" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="w-11 h-11 rounded-full bg-surface-container text-primary hover:bg-primary-container active:scale-95 transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <i data-lucide="download" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Period Filter Pills + Date Range Selector -->
+      <section aria-label="Filter Periode Laporan" class="flex flex-col gap-gutter-md">
+        <div role="tablist" aria-label="Periode laporan" class="grid grid-cols-3 gap-gutter-sm">
+          <button role="tab" type="button" aria-selected="false" onclick="selectPeriod(&#39;harian&#39;, this)" class="period-tab min-h-[44px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-lg transition-colors duration-state-change">
+            Harian
+          </button>
+          <button role="tab" type="button" aria-selected="false" onclick="selectPeriod(&#39;mingguan&#39;, this)" class="period-tab min-h-[44px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-lg transition-colors duration-state-change">
+            Mingguan
+          </button>
+          <button role="tab" type="button" aria-selected="true" onclick="selectPeriod(&#39;bulanan&#39;, this)" class="period-tab min-h-[44px] px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            Bulanan
+          </button>
+        </div>
+
+        <!-- Date Range Selector -->
+        <div class="bg-surface-container-lowest rounded-md px-gutter-md py-gutter-xs border border-outline-variant flex items-center justify-between">
+          <button type="button" aria-label="Periode sebelumnya" class="w-11 h-11 rounded-sm text-on-surface-variant hover:bg-surface-container inline-flex items-center justify-center">
+            <i data-lucide="chevron-left" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+          <span id="period-range-label" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Desember 2026</span>
+          <button type="button" aria-label="Periode berikutnya" class="w-11 h-11 rounded-sm text-on-surface-variant hover:bg-surface-container inline-flex items-center justify-center">
+            <i data-lucide="chevron-right" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- Full-Width Blue Summary Card -->
+      <section aria-label="Ringkasan Laba Rugi">
+        <div class="bg-primary text-on-primary rounded-lg p-gutter-xl shadow-[0_6px_20px_rgba(29,78,216,0.22)] flex flex-col gap-gutter-lg">
+          <div>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-primary-container">Laba / Rugi Bersih</p>
+            <p id="report-net" data-design-text-token="display-lg" class="font-display text-display-lg text-on-primary tabular-nums mt-gutter-xs">Rp 6.840.000</p>
+          </div>
+
+          <div class="bg-surface-container-lowest rounded-md p-gutter-md grid grid-cols-2 gap-gutter-md">
+            <div class="pr-gutter-sm border-r border-outline-variant">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total Pemasukan</p>
+              <p id="report-in" data-design-text-token="title-lg" class="font-title text-title-lg text-income tabular-nums mt-gutter-xs">+Rp 18.420.000</p>
+            </div>
+            <div class="pl-gutter-xs">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total Pengeluaran</p>
+              <p id="report-out" data-design-text-token="title-lg" class="font-title text-title-lg text-expense tabular-nums mt-gutter-xs">-Rp 11.580.000</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visual Bar Chart: Pemasukan vs Pengeluaran -->
+      <section aria-label="Grafik Pemasukan dan Pengeluaran">
+        <div class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Pemasukan vs Pengeluaran</h2>
+            <div class="flex items-center gap-gutter-md">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-income inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Masuk</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-expense inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Keluar</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Weekly Bar Groups -->
+          <div class="grid grid-cols-4 gap-gutter-md items-end h-[160px] pt-gutter-md border-b border-outline-variant pb-gutter-xs">
+            <!-- Week 1 -->
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+              <div class="flex items-end gap-1.5 h-[120px]">
+                <div class="w-5 bg-income rounded-t-sm h-[84px]" title="Pemasukan Mgg 1"></div>
+                <div class="w-5 bg-expense rounded-t-sm h-14" title="Pengeluaran Mgg 1"></div>
+              </div>
+            </div>
+            <!-- Week 2 -->
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+              <div class="flex items-end gap-1.5 h-[120px]">
+                <div class="w-5 bg-income rounded-t-sm h-24" title="Pemasukan Mgg 2"></div>
+                <div class="w-5 bg-expense rounded-t-sm h-16" title="Pengeluaran Mgg 2"></div>
+              </div>
+            </div>
+            <!-- Week 3 -->
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+              <div class="flex items-end gap-1.5 h-[120px]">
+                <div class="w-5 bg-income rounded-t-sm h-[76px]" title="Pemasukan Mgg 3"></div>
+                <div class="w-5 bg-expense rounded-t-sm h-[48px]" title="Pengeluaran Mgg 3"></div>
+              </div>
+            </div>
+            <!-- Week 4 -->
+            <div class="flex flex-col items-center gap-gutter-xs h-full justify-end">
+              <div class="flex items-end gap-1.5 h-[120px]">
+                <div class="w-5 bg-income rounded-t-sm h-[108px]" title="Pemasukan Mgg 4"></div>
+                <div class="w-5 bg-expense rounded-t-sm h-16" title="Pengeluaran Mgg 4"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- X-axis Labels -->
+          <div class="grid grid-cols-4 gap-gutter-md text-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mgg 1</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mgg 2</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mgg 3</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mgg 4</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rincian Per Usaha (4 Compact Cards) -->
+      <section aria-label="Rincian Per Usaha" class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Rincian Per Usaha</h2>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- 1. Warung Sembako -->
+          <article class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="shopping-basket" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Warung Sembako</h3>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">142 transaksi</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Laba Bersih</p>
+              <p data-design-text-token="title-lg" class="font-title text-title-lg text-income tabular-nums">+Rp 3.450.000</p>
+            </div>
+          </article>
+
+          <!-- 2. Kue Pesanan -->
+          <article class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+                <i data-lucide="cake-slice" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Kue Pesanan</h3>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">28 transaksi</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Laba Bersih</p>
+              <p data-design-text-token="title-lg" class="font-title text-title-lg text-income tabular-nums">+Rp 1.890.000</p>
+            </div>
+          </article>
+
+          <!-- 3. Penjualan Pulsa (JOLONA) -->
+          <article class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="smartphone" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Penjualan Pulsa (JOLONA)</h3>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">94 transaksi</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Laba Bersih</p>
+              <p data-design-text-token="title-lg" class="font-title text-title-lg text-income tabular-nums">+Rp 680.000</p>
+            </div>
+          </article>
+
+          <!-- 4. Agen BRILink -->
+          <article class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md bg-income-container text-on-income-container flex items-center justify-center shrink-0">
+                <i data-lucide="landmark" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Agen BRILink</h3>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">63 transaksi</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Laba Bersih</p>
+              <p data-design-text-token="title-lg" class="font-title text-title-lg text-income tabular-nums">+Rp 820.000</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    const periodData = {
+      harian: { label: 'Selasa, 9 Des 2026', net: 'Rp 485.000', in: '+Rp 1.620.000', out: '-Rp 1.135.000' },
+      mingguan: { label: '2 – 9 Des 2026', net: 'Rp 1.920.000', in: '+Rp 5.450.000', out: '-Rp 3.530.000' },
+      bulanan: { label: 'Desember 2026', net: 'Rp 6.840.000', in: '+Rp 18.420.000', out: '-Rp 11.580.000' }
+    };
+
+    function selectPeriod(period, btn) {
+      document.querySelectorAll('.period-tab').forEach(el => {
+        el.setAttribute('aria-selected', 'false');
+        el.className = 'period-tab min-h-[44px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container font-label text-label-lg transition-colors duration-state-change';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'period-tab min-h-[44px] px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change';
+
+      const d = periodData[period];
+      document.getElementById('period-range-label').textContent = d.label;
+      document.getElementById('report-net').textContent = d.net;
+      document.getElementById('report-in').textContent = d.in;
+      document.getElementById('report-out').textContent = d.out;
+    }
+  </script>
+
+
+</body></html>

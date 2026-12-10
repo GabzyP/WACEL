@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cara Pakai &amp; Tentang MAMAK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#1E3A8A',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#1E293B',
+        'income': '#15803D',
+        'on-income': '#FFFFFF',
+        'income-container': '#DCFCE7',
+        'on-income-container': '#14532D',
+        'expense': '#C81E1E',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FEE2E2',
+        'on-expense-container': '#7F1D1D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#C81E1E',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'background': '#F5F7FA',
+        'on-background': '#0F172A',
+        'surface': '#F5F7FA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#475569',
+        'outline': '#637389',
+        'outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sub-page Top Bar (Back Arrow + Title) -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center gap-gutter-sm">
+      <a href="../lainnya/Lainnya.html" aria-label="Kembali ke Lainnya" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="w-11 h-11 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+      </a>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Cara Pakai &amp; Tentang</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-section">
+
+      <!-- Accordion FAQ List -->
+      <section aria-label="Panduan Penggunaan" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant px-gutter-xs">Panduan Singkat</h2>
+
+        <div class="bg-surface-container-lowest rounded-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 divide-y divide-outline-variant overflow-hidden">
+
+          <!-- FAQ 1 (Open by default) -->
+          <details open class="group">
+            <summary class="px-gutter-lg py-gutter-md min-h-[56px] flex items-center justify-between gap-gutter-md cursor-pointer list-none hover:bg-surface-container-low">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Cara catat penjualan sembako</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-on-surface-variant shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"></i>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Buka tab Etalase, tekan tombol (-) pada barang yang laku untuk stok keluar, lalu tekan tombol biru di bawah untuk pilih aset (Cash/BRI) dan simpan.</p>
+            </div>
+          </details>
+
+          <!-- FAQ 2 -->
+          <details class="group">
+            <summary class="px-gutter-lg py-gutter-md min-h-[56px] flex items-center justify-between gap-gutter-md cursor-pointer list-none hover:bg-surface-container-low">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Cara catat transaksi BRILink</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-on-surface-variant shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"></i>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Buka tab Aset, tekan &#34;+ Transaksi&#34; di kartu BRI, pilih jenis layanan (Transfer, Tarik Tunai, atau Setor Tunai), lalu isi nominal dan biaya admin. Saldo BRI dan Cash otomatis menyesuaikan.</p>
+            </div>
+          </details>
+
+          <!-- FAQ 3 -->
+          <details class="group">
+            <summary class="px-gutter-lg py-gutter-md min-h-[56px] flex items-center justify-between gap-gutter-md cursor-pointer list-none hover:bg-surface-container-low">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Cara pindah saldo ke JOLONA</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-on-surface-variant shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"></i>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Buka tab Aset, tekan tombol &#34;Pindahkan Saldo&#34;, pilih Dari Aset (misalnya BRI atau Cash) dan Ke Aset (JOLONA), masukkan nominal, lalu simpan.</p>
+            </div>
+          </details>
+
+          <!-- FAQ 4 -->
+          <details class="group">
+            <summary class="px-gutter-lg py-gutter-md min-h-[56px] flex items-center justify-between gap-gutter-md cursor-pointer list-none hover:bg-surface-container-low">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Cara catat kasbon</span>
+              <i data-lucide="chevron-down" class="w-5 h-5 text-on-surface-variant shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"></i>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-md">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Buka menu Lainnya lalu pilih Hutang dan Piutang. Tekan &#34;+ Catat&#34; untuk mencatat kasbon baru, atau tekan &#34;Catat Bayar&#34; saat pelanggan mencicil.</p>
+            </div>
+          </details>
+
+        </div>
+      </section>
+
+      <!-- Tentang MAMAK Footer Card -->
+      <section aria-label="Tentang MAMAK">
+        <div class="bg-surface-container-lowest rounded-lg p-gutter-xl shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center font-headline text-headline-md shrink-0">
+            M
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Tentang MAMAK</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">MAMAK PWA v1.0 (Offline-First)</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

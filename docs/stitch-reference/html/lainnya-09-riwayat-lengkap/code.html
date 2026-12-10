@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Lengkap — MAMAK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#1E3A8A',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#1E293B',
+        'income': '#15803D',
+        'on-income': '#FFFFFF',
+        'income-container': '#DCFCE7',
+        'on-income-container': '#14532D',
+        'expense': '#C81E1E',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FEE2E2',
+        'on-expense-container': '#7F1D1D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#C81E1E',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'background': '#F5F7FA',
+        'on-background': '#0F172A',
+        'surface': '#F5F7FA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#475569',
+        'outline': '#637389',
+        'outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sub-page Top Bar (Back Arrow + Title) -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center gap-gutter-sm">
+      <a href="../lainnya/Lainnya.html" aria-label="Kembali" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="w-11 h-11 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+      </a>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Riwayat Lengkap</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Search Bar -->
+      <div class="relative">
+        <i data-lucide="search" class="w-5 h-5 text-on-surface-variant absolute left-gutter-lg top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+        <input type="search" id="search-riwayat" oninput="filterHistory()" placeholder="Cari transaksi..." class="w-full min-h-[48px] pl-12 pr-gutter-lg py-gutter-md rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-primary">
+      </div>
+
+      <!-- Horizontal Scrollable Filter Chips -->
+      <section aria-label="Filter Riwayat" class="flex flex-col gap-gutter-sm">
+        <!-- Date Range Chips -->
+        <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+          <button type="button" onclick="setFilter(&#39;date&#39;, &#39;semua&#39;, this)" class="chip-date min-h-[40px] px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-md shrink-0">Semua Tanggal</button>
+          <button type="button" onclick="setFilter(&#39;date&#39;, &#39;hari-ini&#39;, this)" class="chip-date min-h-[40px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0">Hari Ini</button>
+          <button type="button" onclick="setFilter(&#39;date&#39;, &#39;minggu-ini&#39;, this)" class="chip-date min-h-[40px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0">Minggu Ini</button>
+        </div>
+
+        <!-- Activity Type Chips -->
+        <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+          <button type="button" onclick="setFilter(&#39;type&#39;, &#39;semua&#39;, this)" class="chip-type min-h-[40px] px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-md shrink-0">Semua Jenis</button>
+          <button type="button" onclick="setFilter(&#39;type&#39;, &#39;sembako&#39;, this)" class="chip-type min-h-[40px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0">Sembako</button>
+          <button type="button" onclick="setFilter(&#39;type&#39;, &#39;kue&#39;, this)" class="chip-type min-h-[40px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0">Kue</button>
+          <button type="button" onclick="setFilter(&#39;type&#39;, &#39;pulsa&#39;, this)" class="chip-type min-h-[40px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0">Pulsa</button>
+          <button type="button" onclick="setFilter(&#39;type&#39;, &#39;brilink&#39;, this)" class="chip-type min-h-[40px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0">BRILink</button>
+          <button type="button" onclick="setFilter(&#39;type&#39;, &#39;pindah&#39;, this)" class="chip-type min-h-[40px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0">Pindah Saldo</button>
+        </div>
+
+        <!-- Asset Chips -->
+        <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+          <button type="button" onclick="setFilter(&#39;asset&#39;, &#39;semua&#39;, this)" class="chip-asset min-h-[40px] px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-md shrink-0">Semua Aset</button>
+          <button type="button" onclick="setFilter(&#39;asset&#39;, &#39;cash&#39;, this)" class="chip-asset min-h-[40px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0">Cash</button>
+          <button type="button" onclick="setFilter(&#39;asset&#39;, &#39;bri&#39;, this)" class="chip-asset min-h-[40px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0">BRI</button>
+          <button type="button" onclick="setFilter(&#39;asset&#39;, &#39;jolona&#39;, this)" class="chip-asset min-h-[40px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0">JOLONA</button>
+        </div>
+      </section>
+
+      <!-- Helper Cue -->
+      <div class="bg-primary-container rounded-md px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+        <i data-lucide="info" class="w-4 h-4 text-primary shrink-0" aria-hidden="true"></i>
+        <p data-design-text-token="label-md" class="font-label text-label-md text-on-primary-container">Ketuk baris transaksi untuk Edit atau Hapus.</p>
+      </div>
+
+      <!-- Group 1: Hari Ini — 9 Des 2026 -->
+      <section aria-label="Hari Ini — 9 Des 2026" class="date-group flex flex-col gap-gutter-sm" data-date="hari-ini">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant px-gutter-xs">Hari Ini — 9 Des 2026</h2>
+
+        <div class="bg-surface-container-lowest rounded-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 overflow-hidden">
+          <ul class="divide-y divide-outline-variant">
+            <!-- 1. Grocery Sale -->
+            <li class="tx-item" data-date="hari-ini" data-type="sembako" data-asset="cash" data-name="jual beras 5 kg &amp; telur">
+              <button type="button" onclick="openActionSheet(&#39;Jual Beras 5 kg &amp; Telur&#39;, &#39;+Rp 102.000&#39;)" class="w-full text-left px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAamvnYKoerNRvloDhzp12-lDi4qGE7cAq5t7UR895syVYWsPSZx2Y4GIkWZdKl8qKvqvY1Vpweyy6TBGPdEkhI2xg36v43RjP5kffuD98SMxGRU3pxzITcma3nQG-S1MAPj5JD4jSjcKhq4x-UphssPlll8PYO6XMEim-V3J1zB8cmpd47ZkIA0Yt-3nSmujT-2-C0BJR7qqqtrVxIHZ_asByG2OIjEN-61Jl46XxiGEJt5Qtr4A" alt="Beras Pandan 5 kg" class="w-10 h-10 rounded-full object-cover bg-surface-container border border-outline-variant/60 shrink-0">
+                  <div class="min-w-0">
+                    <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">Jual Beras 5 kg &amp; Telur</p>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">14:35 • Cash</p>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-income tabular-nums shrink-0">+Rp 102.000</span>
+              </button>
+            </li>
+
+            <!-- 2. BRILink Transfer -->
+            <li class="tx-item" data-date="hari-ini" data-type="brilink" data-asset="bri" data-name="transfer brilink pak hendra">
+              <button type="button" onclick="openActionSheet(&#39;Transfer BRILink (Pak Hendra)&#39;, &#39;+Rp 10.000&#39;)" class="w-full text-left px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <div class="w-10 h-10 rounded-full bg-income-container text-on-income-container flex items-center justify-center shrink-0">
+                    <i data-lucide="landmark" class="w-5 h-5" aria-hidden="true"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">Transfer BRILink (Pak Hendra)</p>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">14:10 • BRI</p>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-income tabular-nums shrink-0">+Rp 10.000</span>
+              </button>
+            </li>
+
+            <!-- 3. Asset Transfer -->
+            <li class="tx-item" data-date="hari-ini" data-type="pindah" data-asset="bri jolona" data-name="pindahkan saldo ke jolona">
+              <button type="button" onclick="openActionSheet(&#39;Pindahkan Saldo ke JOLONA&#39;, &#39;Rp 500.000&#39;)" class="w-full text-left px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <div class="w-10 h-10 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5" aria-hidden="true"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">Pindahkan Saldo ke JOLONA</p>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">13:20 • BRI → JOLONA</p>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums shrink-0">Rp 500.000</span>
+              </button>
+            </li>
+
+            <!-- 4. Cake Order -->
+            <li class="tx-item" data-date="hari-ini" data-type="kue" data-asset="cash" data-name="lunas bolu pandan 2 loyang">
+              <button type="button" onclick="openActionSheet(&#39;Lunas Bolu Pandan (2 Loyang)&#39;, &#39;+Rp 150.000&#39;)" class="w-full text-left px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBRaL4eDPxWMixaLk1y7gfN-6mvNnMDkHTco-TZw_0TNhlk-X9U7YWuyPkfkyXoE-aku_xhV-u4q4ORJV8a2m3wOpNQF0nuVYx_YybFWLHbaeMiSnWKHGuNABKKTblm9810wP-VUAicK6eRg8K68IMShb7ordKlnTjJFu1xbf6ubCTrBPKP4t9dRtyxP2HPR3eCBsISFsgAEKnQZgbBUzcp50kIQnDlasYudMhEjFTAQRGA2Xbj" alt="Bolu Pandan Keju" class="w-10 h-10 rounded-full object-cover bg-surface-container border border-outline-variant/60 shrink-0">
+                  <div class="min-w-0">
+                    <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">Lunas Bolu Pandan (2 Loyang)</p>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">11:45 • Cash</p>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-income tabular-nums shrink-0">+Rp 150.000</span>
+              </button>
+            </li>
+
+            <!-- 5. Stock Purchase -->
+            <li class="tx-item" data-date="hari-ini" data-type="sembako" data-asset="cash" data-name="kulakan minyak &amp; gula 1 dus">
+              <button type="button" onclick="openActionSheet(&#39;Kulakan Minyak &amp; Gula 1 Dus&#39;, &#39;-Rp 465.000&#39;)" class="w-full text-left px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCC_HMeayota8Ld9Ab7VNATdAE1RV8SdT4VcDKWmV9tROTkTmXQwv8fEZweXYGpOHzmhOSmp4tcZO10HsFzTH89DCqXiISGb-UryWxO9nXq-Rb4aza_EqfHOjkzG0wpCG_k4AxGCnz3oefjretUzI87mMhb4xAtCc6svXA65AY-pelE8n-APAv63Wf_JyW7w4_fnoaJrD_0Kn3YcciLYS6t2ZxTfdy1mBEct1i0Ruf7ENdvwe0H2XiT" alt="Minyak Kita 2 L" class="w-10 h-10 rounded-full object-cover bg-surface-container border border-outline-variant/60 shrink-0">
+                  <div class="min-w-0">
+                    <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">Kulakan Minyak &amp; Gula 1 Dus</p>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">10:15 • Cash</p>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-expense tabular-nums shrink-0">-Rp 465.000</span>
+              </button>
+            </li>
+
+            <!-- 6. Pulsa Sale -->
+            <li class="tx-item" data-date="hari-ini" data-type="pulsa" data-asset="jolona" data-name="token pln 50rb bu rina">
+              <button type="button" onclick="openActionSheet(&#39;Token PLN 50rb (Bu Rina)&#39;, &#39;+Rp 52.500&#39;)" class="w-full text-left px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <div class="w-10 h-10 rounded-full bg-income-container text-on-income-container flex items-center justify-center shrink-0">
+                    <i data-lucide="smartphone" class="w-5 h-5" aria-hidden="true"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">Token PLN 50rb (Bu Rina)</p>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">09:05 • JOLONA</p>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-income tabular-nums shrink-0">+Rp 52.500</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Group 2: Kemarin — 8 Des 2026 -->
+      <section aria-label="Kemarin — 8 Des 2026" class="date-group flex flex-col gap-gutter-sm" data-date="minggu-ini">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant px-gutter-xs">Kemarin — 8 Des 2026</h2>
+
+        <div class="bg-surface-container-lowest rounded-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 overflow-hidden">
+          <ul class="divide-y divide-outline-variant">
+            <!-- 7. Cake Order -->
+            <li class="tx-item" data-date="minggu-ini" data-type="kue" data-asset="cash" data-name="pesanan risoles mayo 2 box">
+              <button type="button" onclick="openActionSheet(&#39;Pesanan Risoles Mayo (2 Box)&#39;, &#39;+Rp 70.000&#39;)" class="w-full text-left px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDAHoL4zeKHwKJowW8zW3ySqZOP8lF1zigRNb157yoIn68KfdOQFWRvrRTg-HImFyySFPbyuyiiorE4pD1KzyoSK1vkYRzzqEjc3WbwqnMxBvD0f82ZNOF2NvBUqqQHth-nRH2KVluBXqXC8hUExIlUMTUMGvnvlCk5jEwgWVm7n84mfTlNcQQIf3qJ8w6VVmvUIhGZheAPhScF0QzgbTyxPdaqkXOYuMk55Y0f3uk4mS05N8Hk5g" alt="Risoles Mayo (10)" class="w-10 h-10 rounded-full object-cover bg-surface-container border border-outline-variant/60 shrink-0">
+                  <div class="min-w-0">
+                    <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">Pesanan Risoles Mayo (2 Box)</p>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">16:20 • Cash</p>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-income tabular-nums shrink-0">+Rp 70.000</span>
+              </button>
+            </li>
+
+            <!-- 8. BRILink -->
+            <li class="tx-item" data-date="minggu-ini" data-type="brilink" data-asset="bri" data-name="tarik tunai brilink pak budi">
+              <button type="button" onclick="openActionSheet(&#39;Tarik Tunai BRILink (Pak Budi)&#39;, &#39;+Rp 5.000&#39;)" class="w-full text-left px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <div class="w-10 h-10 rounded-full bg-income-container text-on-income-container flex items-center justify-center shrink-0">
+                    <i data-lucide="landmark" class="w-5 h-5" aria-hidden="true"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">Tarik Tunai BRILink (Pak Budi)</p>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">14:05 • BRI</p>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-income tabular-nums shrink-0">+Rp 5.000</span>
+              </button>
+            </li>
+
+            <!-- 9. Sembako -->
+            <li class="tx-item" data-date="minggu-ini" data-type="sembako" data-asset="cash" data-name="jual gas elpiji 3 kg 2 tabung">
+              <button type="button" onclick="openActionSheet(&#39;Jual Gas Elpiji 3 kg (2 Tabung)&#39;, &#39;+Rp 42.000&#39;)" class="w-full text-left px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrC3OjCqbmnXsFanJUfv97vDY-0CVg1JhSQH6ZOY32gC8JmFYGiLkNg5eykOfQPZnGbaGwrX4z1KZS9l0VR_a4gjgf8QW2TLo-oriuL39v-OkWNSWlnvEPYNKBFaHIQwBr_zxyu-bSu5ux6oaQqHGOn6dFDGuhwpaMRq6oG-gsy5q083hFHZuYFGJSZhMgiZ4A24LLvCoXZcgDwjn_GyKMS2x6d6lgkOgzHAwM0ZqemCGg-1Qw" alt="Gas Elpiji 3 kg" class="w-10 h-10 rounded-full object-cover bg-surface-container border border-outline-variant/60 shrink-0">
+                  <div class="min-w-0">
+                    <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">Jual Gas Elpiji 3 kg (2 Tabung)</p>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">10:40 • Cash</p>
+                  </div>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-income tabular-nums shrink-0">+Rp 42.000</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Transaction Action Bottom Sheet (Edit / Hapus) -->
+    <div id="action-sheet" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-end justify-center" onclick="if(event.target===this)closeActionSheet()">
+      <div class="w-full max-w-[430px] bg-surface-container-lowest rounded-t-xl p-gutter-xl flex flex-col gap-gutter-lg shadow-xl">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div>
+            <p id="sheet-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Detail Transaksi</p>
+            <p id="sheet-amount" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface-variant tabular-nums mt-gutter-xs">Rp 0</p>
+          </div>
+          <button type="button" onclick="closeActionSheet()" aria-label="Tutup" class="w-11 h-11 rounded-full bg-surface-container text-on-surface flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <button type="button" onclick="closeActionSheet()" class="min-h-[52px] rounded-md bg-primary-container text-on-primary-container font-title text-title-md flex items-center justify-center gap-gutter-sm">
+            <i data-lucide="pencil" class="w-5 h-5" aria-hidden="true"></i>
+            <span>Edit</span>
+          </button>
+          <button type="button" onclick="closeActionSheet()" class="min-h-[52px] rounded-md bg-expense-container text-on-expense-container font-title text-title-md flex items-center justify-center gap-gutter-sm">
+            <i data-lucide="trash-2" class="w-5 h-5" aria-hidden="true"></i>
+            <span>Hapus</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const filters = { date: 'semua', type: 'semua', asset: 'semua' };
+
+    function setFilter(kind, value, btn) {
+      filters[kind] = value;
+      document.querySelectorAll('.chip-' + kind).forEach(el => {
+        el.className = 'chip-' + kind + ' min-h-[40px] px-gutter-md rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0';
+      });
+      btn.className = 'chip-' + kind + ' min-h-[40px] px-gutter-md rounded-full bg-primary text-on-primary font-label text-label-md shrink-0';
+      filterHistory();
+    }
+
+    function filterHistory() {
+      const q = document.getElementById('search-riwayat').value.toLowerCase().trim();
+      document.querySelectorAll('.date-group').forEach(group => {
+        let visibleCount = 0;
+        group.querySelectorAll('.tx-item').forEach(item => {
+          const matchDate = filters.date === 'semua' || item.dataset.date === filters.date || (filters.date === 'minggu-ini' && item.dataset.date === 'hari-ini');
+          const matchType = filters.type === 'semua' || item.dataset.type === filters.type;
+          const matchAsset = filters.asset === 'semua' || item.dataset.asset.includes(filters.asset);
+          const matchText = !q || item.dataset.name.includes(q);
+          const show = matchDate && matchType && matchAsset && matchText;
+          item.classList.toggle('hidden', !show);
+          if (show) visibleCount++;
+        });
+        group.classList.toggle('hidden', visibleCount === 0);
+      });
+    }
+
+    function openActionSheet(title, amount) {
+      document.getElementById('sheet-title').textContent = title;
+      document.getElementById('sheet-amount').textContent = amount;
+      document.getElementById('action-sheet').classList.remove('hidden');
+    }
+
+    function closeActionSheet() {
+      document.getElementById('action-sheet').classList.add('hidden');
+    }
+  </script>
+
+
+</body></html>

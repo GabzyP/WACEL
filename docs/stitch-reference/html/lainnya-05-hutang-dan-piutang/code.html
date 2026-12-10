@@ -1,0 +1,394 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hutang dan Piutang — MAMAK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#1E3A8A',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#1E293B',
+        'income': '#15803D',
+        'on-income': '#FFFFFF',
+        'income-container': '#DCFCE7',
+        'on-income-container': '#14532D',
+        'expense': '#C81E1E',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FEE2E2',
+        'on-expense-container': '#7F1D1D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#C81E1E',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'background': '#F5F7FA',
+        'on-background': '#0F172A',
+        'surface': '#F5F7FA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#475569',
+        'outline': '#637389',
+        'outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sub-page Top Bar (Back Arrow + Title + "+ Catat" Button) -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../lainnya/Lainnya.html" aria-label="Kembali ke Lainnya" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="w-11 h-11 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+          <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+        </a>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Hutang dan Piutang</h1>
+      </div>
+
+      <button type="button" onclick="openCatatSheet()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-[44px] px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary hover:bg-on-primary-container active:scale-95 transition-transform duration-state-change ease-state-change inline-flex items-center justify-center gap-gutter-xs shrink-0">
+        <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Catat</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- 2-Column Summary Card -->
+      <section aria-label="Ringkasan Hutang dan Piutang">
+        <div class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 grid grid-cols-2 gap-gutter-md">
+          <div class="pr-gutter-sm border-r border-outline-variant">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total Piutang (Kasbon)</p>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-income tabular-nums mt-gutter-xs">Rp 425.000</p>
+          </div>
+          <div class="pl-gutter-xs">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total Hutang</p>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-expense tabular-nums mt-gutter-xs">Rp 850.000</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2-Tab Segmented Control -->
+      <section aria-label="Kategori Catatan">
+        <div role="tablist" aria-label="Pilih Piutang atau Hutang" class="bg-surface-container p-gutter-xs rounded-md grid grid-cols-2 gap-gutter-xs">
+          <button role="tab" type="button" id="tab-piutang" aria-selected="true" onclick="switchTab(&#39;piutang&#39;)" class="min-h-[44px] px-gutter-md rounded-sm bg-surface-container-lowest text-primary shadow-sm font-label text-label-lg transition-colors duration-state-change">
+            Piutang Pelanggan
+          </button>
+          <button role="tab" type="button" id="tab-hutang" aria-selected="false" onclick="switchTab(&#39;hutang&#39;)" class="min-h-[44px] px-gutter-md rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            Hutang Pemasok
+          </button>
+        </div>
+      </section>
+
+      <!-- Panel 1: Piutang Pelanggan (Active) -->
+      <section id="panel-piutang" aria-label="Daftar Piutang Pelanggan" class="flex flex-col gap-gutter-md">
+
+        <!-- Record 1: Pak Agus (Belum Lunas) -->
+        <article class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="min-w-0">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Pak Agus</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-gutter-xs">Kasbon beras &amp; rokok</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant mt-gutter-xs tabular-nums">07 Des 2026 • Jatuh tempo 14 Des</p>
+            </div>
+            <span data-design-text-token="label-sm" class="inline-block px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Belum Lunas</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sisa Tagihan</p>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">Rp 175.000</p>
+            </div>
+            <button type="button" onclick="openBayarSheet(&#39;Pak Agus&#39;, &#39;Rp 175.000&#39;)" class="min-h-[44px] px-gutter-lg rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary active:scale-95 transition-colors duration-state-change font-label text-label-lg shrink-0">
+              Catat Bayar
+            </button>
+          </div>
+        </article>
+
+        <!-- Record 2: Ibu Rina (Belum Lunas) -->
+        <article class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="min-w-0">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Ibu Rina</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-gutter-xs text-balance">Sisa bayar pesanan bolu &amp; token PLN</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant mt-gutter-xs tabular-nums">05 Des 2026 • Jatuh tempo 12 Des</p>
+            </div>
+            <span data-design-text-token="label-sm" class="inline-block px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Belum Lunas</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sisa Tagihan</p>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">Rp 250.000</p>
+            </div>
+            <button type="button" onclick="openBayarSheet(&#39;Ibu Rina&#39;, &#39;Rp 250.000&#39;)" class="min-h-[44px] px-gutter-lg rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary active:scale-95 transition-colors duration-state-change font-label text-label-lg shrink-0">
+              Catat Bayar
+            </button>
+          </div>
+        </article>
+
+        <!-- Record 3: Mbak Dewi (Lunas) -->
+        <article class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="min-w-0">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Mbak Dewi</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-gutter-xs">Kasbon minyak goreng &amp; telur</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant mt-gutter-xs tabular-nums">02 Des 2026 • Dibayar 08 Des</p>
+            </div>
+            <span data-design-text-token="label-sm" class="inline-block px-gutter-sm py-gutter-xs rounded-full bg-income-container text-on-income-container font-label text-label-sm shrink-0">Lunas</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sisa Tagihan</p>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-income tabular-nums">Rp 0</p>
+            </div>
+            <button type="button" disabled class="min-h-[44px] px-gutter-lg rounded-md bg-surface-container text-on-surface-variant cursor-not-allowed font-label text-label-lg shrink-0">
+              Catat Bayar
+            </button>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- Panel 2: Hutang Pemasok (Hidden by default) -->
+      <section id="panel-hutang" aria-label="Daftar Hutang Pemasok" class="hidden flex flex-col gap-gutter-md">
+
+        <!-- Supplier 1 -->
+        <article class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="min-w-0">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Agen Beras Makmur</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-gutter-xs">Tempo kulakan 10 karung beras</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant mt-gutter-xs tabular-nums">04 Des 2026 • Jatuh tempo 18 Des</p>
+            </div>
+            <span data-design-text-token="label-sm" class="inline-block px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Belum Lunas</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sisa Hutang</p>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-expense tabular-nums">Rp 650.000</p>
+            </div>
+            <button type="button" onclick="openBayarSheet(&#39;Agen Beras Makmur&#39;, &#39;Rp 650.000&#39;)" class="min-h-[44px] px-gutter-lg rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary active:scale-95 transition-colors duration-state-change font-label text-label-lg shrink-0">
+              Catat Bayar
+            </button>
+          </div>
+        </article>
+
+        <!-- Supplier 2 -->
+        <article class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="min-w-0">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Toko Bahan Kue Jaya</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-gutter-xs">Tepung, keju &amp; mentega pesanan</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant mt-gutter-xs tabular-nums">06 Des 2026 • Jatuh tempo 15 Des</p>
+            </div>
+            <span data-design-text-token="label-sm" class="inline-block px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Belum Lunas</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sisa Hutang</p>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-expense tabular-nums">Rp 200.000</p>
+            </div>
+            <button type="button" onclick="openBayarSheet(&#39;Toko Bahan Kue Jaya&#39;, &#39;Rp 200.000&#39;)" class="min-h-[44px] px-gutter-lg rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary active:scale-95 transition-colors duration-state-change font-label text-label-lg shrink-0">
+              Catat Bayar
+            </button>
+          </div>
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- Bottom Sheet 1: + Catat Hutang / Piutang -->
+    <div id="catat-sheet" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-end justify-center" onclick="if(event.target===this)closeSheets()">
+      <div class="w-full max-w-[430px] bg-surface-container-lowest rounded-t-xl p-gutter-xl flex flex-col gap-gutter-md shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Catat Hutang / Piutang</h2>
+          <button type="button" onclick="closeSheets()" aria-label="Tutup" class="w-11 h-11 rounded-full bg-surface-container text-on-surface flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Type: Piutang / Hutang -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Jenis Catatan</span>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" onclick="selectType(this)" class="js-type-btn min-h-[48px] rounded-md bg-primary text-on-primary font-label text-label-lg">Piutang</button>
+            <button type="button" onclick="selectType(this)" class="js-type-btn min-h-[48px] rounded-md bg-surface-container text-on-surface font-label text-label-lg">Hutang</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="catat-nama" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nama</label>
+          <input id="catat-nama" type="text" placeholder="Contoh: Pak Agus" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg focus:border-primary focus:ring-primary">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="catat-nominal" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nominal (Rp)</label>
+          <input id="catat-nominal" type="number" placeholder="Contoh: 175000" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums focus:border-primary focus:ring-primary">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="catat-note" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Catatan</label>
+          <input id="catat-note" type="text" placeholder="Contoh: Kasbon beras &amp; rokok" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-md focus:border-primary focus:ring-primary">
+        </div>
+
+        <button type="button" onclick="closeSheets()" class="w-full min-h-[52px] rounded-md bg-primary text-on-primary font-label text-label-lg shadow-sm mt-gutter-xs">
+          Simpan
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet 2: Catat Bayar -->
+    <div id="bayar-sheet" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-end justify-center" onclick="if(event.target===this)closeSheets()">
+      <div class="w-full max-w-[430px] bg-surface-container-lowest rounded-t-xl p-gutter-xl flex flex-col gap-gutter-md shadow-xl">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Catat Pembayaran</h2>
+            <p id="bayar-target" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-gutter-xs">Pak Agus • Sisa Rp 175.000</p>
+          </div>
+          <button type="button" onclick="closeSheets()" aria-label="Tutup" class="w-11 h-11 rounded-full bg-surface-container text-on-surface flex items-center justify-center shrink-0">
+            <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="bayar-nominal" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nominal Bayar (Rp)</label>
+          <input id="bayar-nominal" type="number" placeholder="Masukkan jumlah cicilan atau lunas" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums focus:border-primary focus:ring-primary">
+        </div>
+
+        <button type="button" onclick="closeSheets()" class="w-full min-h-[52px] rounded-md bg-primary text-on-primary font-label text-label-lg shadow-sm">
+          Simpan Pembayaran
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      const piutangTab = document.getElementById('tab-piutang');
+      const hutangTab = document.getElementById('tab-hutang');
+      const piutangPanel = document.getElementById('panel-piutang');
+      const hutangPanel = document.getElementById('panel-hutang');
+
+      if (tab === 'piutang') {
+        piutangTab.setAttribute('aria-selected', 'true');
+        piutangTab.className = 'min-h-[44px] px-gutter-md rounded-sm bg-surface-container-lowest text-primary shadow-sm font-label text-label-lg transition-colors duration-state-change';
+        hutangTab.setAttribute('aria-selected', 'false');
+        hutangTab.className = 'min-h-[44px] px-gutter-md rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change';
+        piutangPanel.classList.remove('hidden');
+        hutangPanel.classList.add('hidden');
+      } else {
+        hutangTab.setAttribute('aria-selected', 'true');
+        hutangTab.className = 'min-h-[44px] px-gutter-md rounded-sm bg-surface-container-lowest text-primary shadow-sm font-label text-label-lg transition-colors duration-state-change';
+        piutangTab.setAttribute('aria-selected', 'false');
+        piutangTab.className = 'min-h-[44px] px-gutter-md rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change';
+        hutangPanel.classList.remove('hidden');
+        piutangPanel.classList.add('hidden');
+      }
+    }
+
+    function openCatatSheet() {
+      closeSheets();
+      document.getElementById('catat-sheet').classList.remove('hidden');
+    }
+
+    function openBayarSheet(name, remaining) {
+      closeSheets();
+      document.getElementById('bayar-target').textContent = `${name} • Sisa ${remaining}`;
+      document.getElementById('bayar-sheet').classList.remove('hidden');
+    }
+
+    function closeSheets() {
+      document.getElementById('catat-sheet').classList.add('hidden');
+      document.getElementById('bayar-sheet').classList.add('hidden');
+    }
+
+    function selectType(btn) {
+      document.querySelectorAll('.js-type-btn').forEach(el => {
+        el.className = 'js-type-btn min-h-[48px] rounded-md bg-surface-container text-on-surface font-label text-label-lg';
+      });
+      btn.className = 'js-type-btn min-h-[48px] rounded-md bg-primary text-on-primary font-label text-label-lg';
+    }
+  </script>
+
+
+</body></html>

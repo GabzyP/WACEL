@@ -1,0 +1,260 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Kategori Produk — MAMAK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#1E3A8A',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#1E293B',
+        'income': '#15803D',
+        'on-income': '#FFFFFF',
+        'income-container': '#DCFCE7',
+        'on-income-container': '#14532D',
+        'expense': '#C81E1E',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FEE2E2',
+        'on-expense-container': '#7F1D1D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#C81E1E',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'background': '#F5F7FA',
+        'on-background': '#0F172A',
+        'surface': '#F5F7FA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#475569',
+        'outline': '#637389',
+        'outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sub-page Top Bar (Back Arrow + Title + "+ Kategori" Button) -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../lainnya/Lainnya.html" aria-label="Kembali ke Lainnya" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="w-11 h-11 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+          <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+        </a>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Kategori Produk</h1>
+      </div>
+
+      <button type="button" onclick="openCatSheet(&#39;add&#39;)" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-[44px] px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary hover:bg-on-primary-container active:scale-95 transition-transform duration-state-change ease-state-change inline-flex items-center justify-center gap-gutter-xs shrink-0">
+        <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Kategori</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between px-gutter-xs">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Daftar Kategori (4)</h2>
+      </div>
+
+      <div class="bg-surface-container-lowest rounded-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 overflow-hidden">
+        <ul class="divide-y divide-outline-variant">
+
+          <!-- 1. Sembako -->
+          <li class="px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="shopping-basket" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0">
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Sembako</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">4 produk</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" aria-label="Edit kategori Sembako" onclick="openCatSheet(&#39;edit&#39;, &#39;Sembako&#39;)" class="w-11 h-11 rounded-md bg-surface-container text-on-surface hover:bg-primary-container hover:text-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center">
+                <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+              <button type="button" aria-label="Hapus kategori Sembako" class="w-11 h-11 rounded-md bg-expense-container/60 text-expense hover:bg-expense-container active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center">
+                <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+          </li>
+
+          <!-- 2. Kue Pesanan -->
+          <li class="px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+                <i data-lucide="cake-slice" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0">
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Kue Pesanan</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">2 produk</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" aria-label="Edit kategori Kue Pesanan" onclick="openCatSheet(&#39;edit&#39;, &#39;Kue Pesanan&#39;)" class="w-11 h-11 rounded-md bg-surface-container text-on-surface hover:bg-primary-container hover:text-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center">
+                <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+              <button type="button" aria-label="Hapus kategori Kue Pesanan" class="w-11 h-11 rounded-md bg-expense-container/60 text-expense hover:bg-expense-container active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center">
+                <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+          </li>
+
+          <!-- 3. Minuman & Es -->
+          <li class="px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="cup-soda" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0">
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Minuman &amp; Es</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">5 produk</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" aria-label="Edit kategori Minuman &amp; Es" onclick="openCatSheet(&#39;edit&#39;, &#39;Minuman &amp; Es&#39;)" class="w-11 h-11 rounded-md bg-surface-container text-on-surface hover:bg-primary-container hover:text-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center">
+                <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+              <button type="button" aria-label="Hapus kategori Minuman &amp; Es" class="w-11 h-11 rounded-md bg-expense-container/60 text-expense hover:bg-expense-container active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center">
+                <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+          </li>
+
+          <!-- 4. Bumbu Dapur -->
+          <li class="px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-11 h-11 rounded-md bg-income-container text-on-income-container flex items-center justify-center shrink-0">
+                <i data-lucide="leaf" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0">
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bumbu Dapur</p>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">3 produk</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" aria-label="Edit kategori Bumbu Dapur" onclick="openCatSheet(&#39;edit&#39;, &#39;Bumbu Dapur&#39;)" class="w-11 h-11 rounded-md bg-surface-container text-on-surface hover:bg-primary-container hover:text-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center">
+                <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+              <button type="button" aria-label="Hapus kategori Bumbu Dapur" class="w-11 h-11 rounded-md bg-expense-container/60 text-expense hover:bg-expense-container active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center">
+                <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+          </li>
+
+        </ul>
+      </div>
+    </main>
+
+    <!-- Bottom Sheet: Tambah / Edit Kategori -->
+    <div id="cat-sheet" class="hidden fixed inset-0 z-40 bg-on-surface/40 flex items-end justify-center" onclick="if(event.target===this)closeCatSheet()">
+      <div class="w-full max-w-[430px] bg-surface-container-lowest rounded-t-xl p-gutter-xl flex flex-col gap-gutter-md shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 id="cat-sheet-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Tambah Kategori</h2>
+          <button type="button" onclick="closeCatSheet()" aria-label="Tutup" class="w-11 h-11 rounded-full bg-surface-container text-on-surface flex items-center justify-center">
+            <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="cat-name-input" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nama Kategori</label>
+          <input id="cat-name-input" type="text" placeholder="Contoh: Jajanan Pasar" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg focus:border-primary focus:ring-primary">
+        </div>
+
+        <button type="button" onclick="closeCatSheet()" class="w-full min-h-[52px] rounded-md bg-primary text-on-primary font-label text-label-lg shadow-sm mt-gutter-xs">
+          Simpan Kategori
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function openCatSheet(mode, name) {
+      document.getElementById('cat-sheet-title').textContent = mode === 'add' ? 'Tambah Kategori' : 'Edit Kategori';
+      document.getElementById('cat-name-input').value = name || '';
+      document.getElementById('cat-sheet').classList.remove('hidden');
+    }
+    function closeCatSheet() {
+      document.getElementById('cat-sheet').classList.add('hidden');
+    }
+  </script>
+
+
+</body></html>

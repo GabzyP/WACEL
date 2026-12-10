@@ -1,0 +1,209 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ukuran Teks — MAMAK</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1D4ED8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#1E3A8A',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#1E293B',
+        'income': '#15803D',
+        'on-income': '#FFFFFF',
+        'income-container': '#DCFCE7',
+        'on-income-container': '#14532D',
+        'expense': '#C81E1E',
+        'on-expense': '#FFFFFF',
+        'expense-container': '#FEE2E2',
+        'on-expense-container': '#7F1D1D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#C81E1E',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'background': '#F5F7FA',
+        'on-background': '#0F172A',
+        'surface': '#F5F7FA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#475569',
+        'outline': '#637389',
+        'outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div class="min-h-[884px] max-w-[430px] mx-auto bg-surface flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sub-page Top Bar (Back Arrow + Title) -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-gutter-md flex items-center gap-gutter-sm">
+      <a href="../lainnya/Lainnya.html" aria-label="Kembali ke Lainnya" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="w-11 h-11 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+      </a>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Ukuran Teks</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-section">
+
+      <!-- Live Preview Transaction Card -->
+      <section aria-label="Pratinjau Tampilan" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant px-gutter-xs">Pratinjau Tampilan</h2>
+
+        <div class="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAamvnYKoerNRvloDhzp12-lDi4qGE7cAq5t7UR895syVYWsPSZx2Y4GIkWZdKl8qKvqvY1Vpweyy6TBGPdEkhI2xg36v43RjP5kffuD98SMxGRU3pxzITcma3nQG-S1MAPj5JD4jSjcKhq4x-UphssPlll8PYO6XMEim-V3J1zB8cmpd47ZkIA0Yt-3nSmujT-2-C0BJR7qqqtrVxIHZ_asByG2OIjEN-61Jl46XxiGEJt5Qtr4A" alt="Beras Pandan 5 kg" class="w-11 h-11 rounded-full object-cover bg-surface-container border border-outline-variant/60 shrink-0">
+            <div class="min-w-0">
+              <p id="preview-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Jual Beras 5 kg &amp; Telur</p>
+              <p id="preview-sub" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">14:35 • Cash</p>
+            </div>
+          </div>
+          <span id="preview-amount" data-design-text-token="title-md" class="font-title text-title-md text-income tabular-nums shrink-0">+Rp 102.000</span>
+        </div>
+      </section>
+
+      <!-- Selectable Text Size Option Cards -->
+      <section aria-label="Pilih Ukuran Teks" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant px-gutter-xs">Pilih Ukuran Teks</h2>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Option 1: Normal -->
+          <button type="button" id="opt-normal" onclick="setTextSize(&#39;normal&#39;)" class="w-full text-left bg-primary-container/60 rounded-lg p-gutter-lg border-2 border-primary flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+            <div>
+              <p data-design-text-token="title-lg" class="font-title text-title-lg text-primary">Normal</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary-container mt-gutter-xs">Ukuran standar, muat lebih banyak baris</p>
+            </div>
+            <i id="check-normal" data-lucide="check-circle-2" class="w-6 h-6 text-primary shrink-0" aria-hidden="true"></i>
+          </button>
+
+          <!-- Option 2: Besar (Lebih Mudah Dibaca) -->
+          <button type="button" id="opt-besar" onclick="setTextSize(&#39;besar&#39;)" class="w-full text-left bg-surface-container-lowest rounded-lg p-gutter-lg border border-outline-variant/60 shadow-[0_2px_10px_rgba(15,23,42,0.05)] flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+            <div>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Besar (Lebih Mudah Dibaca)</p>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant mt-gutter-xs">Angka Rupiah lebih besar &amp; jelas</p>
+            </div>
+            <i id="check-besar" data-lucide="circle" class="w-6 h-6 text-on-surface-variant shrink-0" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- Mode Gelap Toggle Row -->
+      <section aria-label="Mode Gelap" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant px-gutter-xs">Tampilan Layar</h2>
+
+        <div class="bg-surface-container-lowest rounded-lg px-gutter-lg py-gutter-md shadow-[0_2px_10px_rgba(15,23,42,0.05)] border border-outline-variant/60 min-h-[64px] flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-10 h-10 rounded-md bg-surface-container text-on-surface flex items-center justify-center shrink-0">
+              <i data-lucide="moon" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Mode Gelap</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Nyaman dipakai di malam hari</p>
+            </div>
+          </div>
+          <input type="checkbox" aria-label="Aktifkan Mode Gelap" class="w-5 h-5 rounded text-primary border-outline-variant focus:ring-primary">
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    function setTextSize(size) {
+      const optNormal = document.getElementById('opt-normal');
+      const optBesar = document.getElementById('opt-besar');
+      const previewTitle = document.getElementById('preview-title');
+      const previewAmount = document.getElementById('preview-amount');
+
+      if (size === 'normal') {
+        optNormal.className = 'w-full text-left bg-primary-container/60 rounded-lg p-gutter-lg border-2 border-primary flex items-center justify-between gap-gutter-md transition-colors duration-state-change';
+        optBesar.className = 'w-full text-left bg-surface-container-lowest rounded-lg p-gutter-lg border border-outline-variant/60 shadow-[0_2px_10px_rgba(15,23,42,0.05)] flex items-center justify-between gap-gutter-md transition-colors duration-state-change';
+        previewTitle.className = 'font-title text-title-md text-on-surface';
+        previewAmount.className = 'font-title text-title-md text-income tabular-nums shrink-0';
+      } else {
+        optBesar.className = 'w-full text-left bg-primary-container/60 rounded-lg p-gutter-lg border-2 border-primary flex items-center justify-between gap-gutter-md transition-colors duration-state-change';
+        optNormal.className = 'w-full text-left bg-surface-container-lowest rounded-lg p-gutter-lg border border-outline-variant/60 shadow-[0_2px_10px_rgba(15,23,42,0.05)] flex items-center justify-between gap-gutter-md transition-colors duration-state-change';
+        previewTitle.className = 'font-headline text-headline-md text-on-surface';
+        previewAmount.className = 'font-headline text-headline-md text-income tabular-nums shrink-0';
+      }
+    }
+  </script>
+
+
+</body></html>
