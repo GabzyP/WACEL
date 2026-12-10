@@ -1,6 +1,13 @@
 import { db } from '@/db/db';
 import { hashPinLocal } from '@/db/pinHash';
+import { DEFAULT_BUSINESS_NAME, DEFAULT_USER_NAME } from '@/db/seed';
 import type { ActiveBusinessLines, AppSettings } from '@/db/schema';
+import { supabase } from '@/lib/supabase';
+import {
+  deriveGreetingName,
+  getCachedAuthSession,
+  saveCachedAuthSession,
+} from '@/services/authService';
 
 export async function getSettings(): Promise<AppSettings | undefined> {
   return db.settings.get('app');
@@ -12,18 +19,65 @@ export async function updateProfileSettings(input: {
   phone: string;
   avatarUrl?: string;
 }): Promise<void> {
-  const ownerName = input.ownerName.trim() || 'Pengguna';
-  const parts = ownerName.split(/\s+/).filter(Boolean);
+  const ownerName = input.ownerName.trim() || DEFAULT_USER_NAME;
   const derivedGreeting =
-    input.greetingName?.trim() ||
-    (parts.length >= 2 ? `${parts[0]} ${parts[1]}` : ownerName || 'Pengguna');
+    input.greetingName?.trim() || deriveGreetingName(ownerName);
+  const phone = input.phone.trim();
 
   await db.settings.update('app', {
     ownerName,
     greetingName: derivedGreeting,
-    phone: input.phone.trim(),
+    phone,
     ...(input.avatarUrl !== undefined ? { avatarUrl: input.avatarUrl } : {}),
   });
+
+  // Perbarui cache sesi lokal segera agar offline-first tetap sinkron
+  const cached = getCachedAuthSession();
+  if (cached) {
+    saveCachedAuthSession({
+      ...cached,
+      fullName: ownerName,
+      phone,
+      ...(input.avatarUrl !== undefined ? { avatarUrl: input.avatarUrl } : {}),
+    });
+  }
+
+  const settings = await db.settings.get('app');
+  const userId = cached?.userId ?? settings?.userId;
+
+  if (userId && supabase) {
+    const profilePayload: Record<string, unknown> = {
+      full_name: ownerName,
+      phone,
+      ...(input.avatarUrl !== undefined ? { avatar_url: input.avatarUrl } : {}),
+    };
+
+    const isOnline = typeof navigator === 'undefined' || navigator.onLine;
+    if (isOnline) {
+      const { error } = await supabase
+        .from('profiles')
+        .update(profilePayload)
+        .eq('id', userId);
+
+      if (error) {
+        await db.sync_queue.add({
+          table: 'profiles',
+          recordId: userId,
+          operation: 'upsert',
+          payload: { id: userId, ...profilePayload },
+          createdAt: Date.now(),
+        });
+      }
+    } else {
+      await db.sync_queue.add({
+        table: 'profiles',
+        recordId: userId,
+        operation: 'upsert',
+        payload: { id: userId, ...profilePayload },
+        createdAt: Date.now(),
+      });
+    }
+  }
 }
 
 export async function updateBusinessSettings(input: {
@@ -32,12 +86,62 @@ export async function updateBusinessSettings(input: {
   openHours: string;
   activeBusinessLines: ActiveBusinessLines;
 }): Promise<void> {
+  const businessName = input.businessName.trim() || DEFAULT_BUSINESS_NAME;
+  const businessAddress = input.businessAddress.trim();
+  const openHours = input.openHours.trim();
+
   await db.settings.update('app', {
-    businessName: input.businessName.trim() || 'Usaha Saya',
-    businessAddress: input.businessAddress.trim(),
-    openHours: input.openHours.trim(),
+    businessName,
+    businessAddress,
+    openHours,
     activeBusinessLines: input.activeBusinessLines,
   });
+
+  const cached = getCachedAuthSession();
+  if (cached) {
+    saveCachedAuthSession({
+      ...cached,
+      businessName,
+    });
+  }
+
+  const settings = await db.settings.get('app');
+  const businessId = cached?.businessId ?? settings?.businessId;
+
+  if (businessId && supabase) {
+    const businessPayload: Record<string, unknown> = {
+      name: businessName,
+      address: businessAddress,
+      open_hours: openHours,
+      active_lines: input.activeBusinessLines,
+    };
+
+    const isOnline = typeof navigator === 'undefined' || navigator.onLine;
+    if (isOnline) {
+      const { error } = await supabase
+        .from('businesses')
+        .update(businessPayload)
+        .eq('id', businessId);
+
+      if (error) {
+        await db.sync_queue.add({
+          table: 'businesses',
+          recordId: businessId,
+          operation: 'upsert',
+          payload: { id: businessId, ...businessPayload },
+          createdAt: Date.now(),
+        });
+      }
+    } else {
+      await db.sync_queue.add({
+        table: 'businesses',
+        recordId: businessId,
+        operation: 'upsert',
+        payload: { id: businessId, ...businessPayload },
+        createdAt: Date.now(),
+      });
+    }
+  }
 }
 
 export async function updateDisplaySettings(input: {

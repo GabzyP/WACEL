@@ -127,7 +127,7 @@ export function RingkasanPage() {
     return {
       id: selectedTx.id,
       title: selectedTx.title,
-      subtitle: `${formatTimeHHMM(selectedTx.timestamp)} • ${getTransactionAssetSubtitle(selectedTx)}`,
+      subtitle: `${formatTimeHHMM(selectedTx.timestamp)} • ${getTransactionAssetSubtitle(selectedTx)} • Oleh: ${selectedTx.recordedByName || 'Pengguna'}`,
       displayAmount: display.amount,
       amountTone: display.tone,
       rawAmount: selectedTx.amount,
@@ -248,7 +248,8 @@ export function RingkasanPage() {
                           </p>
                           <p className="font-body text-body-md text-on-surface-variant">
                             {formatTimeHHMM(tx.timestamp)} •{' '}
-                            {getTransactionAssetSubtitle(tx)}
+                            {getTransactionAssetSubtitle(tx)} • Oleh:{' '}
+                            {tx.recordedByName || 'Pengguna'}
                           </p>
                         </div>
                       </div>

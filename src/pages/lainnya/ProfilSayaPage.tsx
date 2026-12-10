@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Camera } from 'lucide-react';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { ToastNotice } from '@/components/ui/ToastNotice';
 import { db } from '@/db';
@@ -9,6 +10,7 @@ import { useToast } from '@/lib/useToast';
 import { updateProfileSettings } from '@/services';
 
 export function ProfilSayaPage() {
+  const { syncLocalSessionPatch } = useAuth();
   const settings = useLiveQuery(() => db.settings.get('app'), []);
 
   const [fullName, setFullName] = useState('Pengguna');
@@ -40,10 +42,16 @@ export function ProfilSayaPage() {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    const cleanName = fullName.trim() || 'Pengguna';
     await updateProfileSettings({
-      ownerName: fullName,
+      ownerName: cleanName,
       phone,
       avatarUrl,
+    });
+    syncLocalSessionPatch({
+      fullName: cleanName,
+      phone: phone.trim(),
+      ...(avatarUrl !== undefined ? { avatarUrl } : {}),
     });
     showToast('Profil saya berhasil disimpan');
   };

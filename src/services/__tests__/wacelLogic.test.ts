@@ -19,6 +19,7 @@ import {
   recordSembakoStockOut,
   restoreBackupJson,
   updateAssetConfig,
+  updateProfileSettings,
 } from '@/services';
 
 async function resetWithCleanFixtures() {
@@ -387,5 +388,29 @@ describe('WACEL Core Financial Logic & Atomic Rollback', () => {
     expect(await db.products.count()).toBe(0);
     expect(await db.transactions.count()).toBe(0);
     expect(await db.debts.count()).toBe(0);
+  });
+
+  it('menyimpan recordedById dan recordedByName pada transaksi sesuai profil pengguna aktif', async () => {
+    await db.settings.update('app', {
+      userId: 'user-family-1',
+    });
+    await updateProfileSettings({
+      ownerName: 'Kakak Rina',
+      phone: '081200001111',
+    });
+
+    const tx = await recordPulsaSale({
+      buyer: 'Pelanggan',
+      costAmount: 10000,
+      sellPrice: 12000,
+      receiverAssetId: 'cash',
+    });
+
+    expect(tx.recordedById).toBe('user-family-1');
+    expect(tx.recordedByName).toBe('Kakak Rina');
+
+    const stored = await db.transactions.get(tx.id);
+    expect(stored?.recordedById).toBe('user-family-1');
+    expect(stored?.recordedByName).toBe('Kakak Rina');
   });
 });

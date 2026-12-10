@@ -11,6 +11,7 @@ import {
   calculateBrilinkImpact,
   calculatePulsaImpact,
 } from '@/services/calculations';
+import { getActiveRecorder } from '@/services/authService';
 
 function makeTxId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -91,6 +92,8 @@ export async function recordSembakoStockOut(input: {
   note?: string;
   imageUrl?: string;
 }): Promise<TransactionRecord> {
+  const now = Date.now();
+  const recorder = await getActiveRecorder();
   const totalAmount = input.items.reduce(
     (sum, item) => sum + item.quantity * item.unitPrice,
     0,
@@ -104,7 +107,7 @@ export async function recordSembakoStockOut(input: {
     id: makeTxId(),
     type: 'sale_sembako',
     businessLine: 'sembako',
-    timestamp: Date.now(),
+    timestamp: now,
     title: buildMultiItemTitle('Jual', input.items),
     items: input.items,
     amount: totalAmount,
@@ -119,6 +122,10 @@ export async function recordSembakoStockOut(input: {
     netProfitImpact: totalAmount,
     note: input.note?.trim() ?? '',
     imageUrl: input.imageUrl,
+    recordedById: recorder.recordedById,
+    recordedByName: recorder.recordedByName,
+    updatedAt: now,
+    deletedAt: null,
   };
 
   await db.transaction('rw', [db.assets, db.products, db.transactions], async () => {
@@ -140,6 +147,8 @@ export async function recordSembakoStockIn(input: {
   note?: string;
   imageUrl?: string;
 }): Promise<TransactionRecord> {
+  const now = Date.now();
+  const recorder = await getActiveRecorder();
   const receiptAmount = Math.max(0, Math.round(input.totalReceiptAmount));
   const stockDeltas: StockDelta[] = input.items.map((item) => ({
     productId: item.productId,
@@ -150,7 +159,7 @@ export async function recordSembakoStockIn(input: {
     id: makeTxId(),
     type: 'stock_in',
     businessLine: 'sembako',
-    timestamp: Date.now(),
+    timestamp: now,
     title: buildMultiItemTitle('Kulakan', input.items),
     items: input.items,
     amount: receiptAmount,
@@ -165,6 +174,10 @@ export async function recordSembakoStockIn(input: {
     netProfitImpact: -receiptAmount,
     note: input.note?.trim() ?? '',
     imageUrl: input.imageUrl,
+    recordedById: recorder.recordedById,
+    recordedByName: recorder.recordedByName,
+    updatedAt: now,
+    deletedAt: null,
   };
 
   await db.transaction('rw', [db.assets, db.products, db.transactions], async () => {
@@ -191,6 +204,8 @@ export async function recordCakeOrder(input: {
   note?: string;
   imageUrl?: string;
 }): Promise<TransactionRecord> {
+  const now = Date.now();
+  const recorder = await getActiveRecorder();
   const safeTotal = Math.max(0, Math.round(input.totalPrice));
   const safeDp = Math.max(0, Math.round(input.dpAmount));
   const receivedNow = safeDp > 0 ? safeDp : safeTotal;
@@ -201,7 +216,7 @@ export async function recordCakeOrder(input: {
     id: makeTxId(),
     type: 'cake_order',
     businessLine: 'kue',
-    timestamp: Date.now(),
+    timestamp: now,
     title: `${prefix} ${input.productName} (${input.customerName.trim()})`,
     items: [
       {
@@ -231,6 +246,10 @@ export async function recordCakeOrder(input: {
     netProfitImpact: receivedNow,
     note: input.note?.trim() ?? '',
     imageUrl: input.imageUrl,
+    recordedById: recorder.recordedById,
+    recordedByName: recorder.recordedByName,
+    updatedAt: now,
+    deletedAt: null,
   };
 
   await db.transaction('rw', [db.assets, db.transactions], async () => {
@@ -251,6 +270,8 @@ export async function recordBrilinkTransaction(input: {
   feeAssetId: 'cash' | 'bri';
   note?: string;
 }): Promise<TransactionRecord> {
+  const now = Date.now();
+  const recorder = await getActiveRecorder();
   const safeNominal = Math.max(0, Math.round(input.nominal));
   const safeFee = Math.max(0, Math.round(input.fee));
   const impact = calculateBrilinkImpact(
@@ -265,7 +286,7 @@ export async function recordBrilinkTransaction(input: {
     id: makeTxId(),
     type: 'brilink',
     businessLine: 'brilink',
-    timestamp: Date.now(),
+    timestamp: now,
     title: trimmedNote
       ? `${input.service} BRILink (${trimmedNote})`
       : `${input.service} BRILink`,
@@ -283,6 +304,10 @@ export async function recordBrilinkTransaction(input: {
     expenseImpact: impact.expenseImpact,
     netProfitImpact: impact.netProfitImpact,
     note: trimmedNote,
+    recordedById: recorder.recordedById,
+    recordedByName: recorder.recordedByName,
+    updatedAt: now,
+    deletedAt: null,
   };
 
   await db.transaction('rw', [db.assets, db.transactions], async () => {
@@ -303,6 +328,8 @@ export async function recordPulsaSale(input: {
   receiverAssetId: 'cash' | 'bri';
   note?: string;
 }): Promise<TransactionRecord> {
+  const now = Date.now();
+  const recorder = await getActiveRecorder();
   const safeCost = Math.max(0, Math.round(input.costAmount));
   const safeSell = Math.max(0, Math.round(input.sellPrice));
   const impact = calculatePulsaImpact(safeCost, safeSell, input.receiverAssetId);
@@ -312,7 +339,7 @@ export async function recordPulsaSale(input: {
     id: makeTxId(),
     type: 'pulsa',
     businessLine: 'pulsa',
-    timestamp: Date.now(),
+    timestamp: now,
     title: buyerLabel ? `Pulsa / Token (${buyerLabel})` : 'Penjualan Pulsa JOLONA',
     items: [],
     amount: safeSell,
@@ -326,6 +353,10 @@ export async function recordPulsaSale(input: {
     expenseImpact: impact.expenseImpact,
     netProfitImpact: impact.netProfitImpact,
     note: input.note?.trim() ?? '',
+    recordedById: recorder.recordedById,
+    recordedByName: recorder.recordedByName,
+    updatedAt: now,
+    deletedAt: null,
   };
 
   await db.transaction('rw', [db.assets, db.transactions], async () => {
@@ -345,6 +376,8 @@ export async function recordCashGeneral(input: {
   title: string;
   note?: string;
 }): Promise<TransactionRecord> {
+  const now = Date.now();
+  const recorder = await getActiveRecorder();
   const safeNominal = Math.max(0, Math.round(input.nominal));
   const isIncome = input.direction === 'income';
 
@@ -352,7 +385,7 @@ export async function recordCashGeneral(input: {
     id: makeTxId(),
     type: 'cash_general',
     businessLine: 'umum',
-    timestamp: Date.now(),
+    timestamp: now,
     title: input.title.trim(),
     items: [],
     amount: safeNominal,
@@ -367,6 +400,10 @@ export async function recordCashGeneral(input: {
     expenseImpact: isIncome ? 0 : safeNominal,
     netProfitImpact: isIncome ? safeNominal : -safeNominal,
     note: input.note?.trim() ?? '',
+    recordedById: recorder.recordedById,
+    recordedByName: recorder.recordedByName,
+    updatedAt: now,
+    deletedAt: null,
   };
 
   await db.transaction('rw', [db.assets, db.transactions], async () => {
@@ -390,6 +427,8 @@ export async function recordAssetTransfer(input: {
     throw new Error('Aset asal dan tujuan harus berbeda.');
   }
 
+  const now = Date.now();
+  const recorder = await getActiveRecorder();
   const safeNominal = Math.max(0, Math.round(input.nominal));
   const assetLabels: Record<AssetId, string> = {
     cash: 'Cash',
@@ -401,7 +440,7 @@ export async function recordAssetTransfer(input: {
     id: makeTxId(),
     type: 'transfer_asset',
     businessLine: 'transfer',
-    timestamp: Date.now(),
+    timestamp: now,
     title: `Pindahkan Saldo ke ${assetLabels[input.toAssetId]}`,
     items: [],
     amount: safeNominal,
@@ -418,6 +457,10 @@ export async function recordAssetTransfer(input: {
     expenseImpact: 0,
     netProfitImpact: 0,
     note: input.note?.trim() ?? '',
+    recordedById: recorder.recordedById,
+    recordedByName: recorder.recordedByName,
+    updatedAt: now,
+    deletedAt: null,
   };
 
   await db.transaction('rw', [db.assets, db.transactions], async () => {
@@ -576,6 +619,7 @@ export async function editTransaction(
         expenseImpact: nextExpense,
         netProfitImpact: nextNet,
         note: nextNote,
+        updatedAt: Date.now(),
       };
 
       await db.transactions.put(updated);

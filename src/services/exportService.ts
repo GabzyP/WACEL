@@ -56,6 +56,7 @@ export function exportTransactionsCsv(
     'Pemasukan',
     'Pengeluaran',
     'Laba Bersih',
+    'Pencatat',
     'Catatan',
   ];
 
@@ -69,6 +70,7 @@ export function exportTransactionsCsv(
     tx.incomeImpact,
     tx.expenseImpact,
     tx.netProfitImpact,
+    tx.recordedByName || 'Pengguna',
     tx.note,
   ]);
 

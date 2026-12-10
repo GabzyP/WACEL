@@ -1,8 +1,13 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
 import {
+  AlertTriangle,
   BarChart3,
   BookOpen,
+  Check,
   ChevronRight,
+  Copy,
   Download,
   HelpCircle,
   History,
@@ -16,10 +21,22 @@ import {
   Timer,
   Type,
   User,
+  Users,
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { useAppSecurity } from '@/components/security/AppRuntimeProvider';
+import { BottomSheet } from '@/components/ui/BottomSheet';
+import { ToastNotice } from '@/components/ui/ToastNotice';
+import { db } from '@/db';
+import { useToast } from '@/lib/useToast';
+import {
+  fetchFamilyMembers,
+  getCachedFamilyMembers,
+  getPendingSyncCount,
+  type FamilyMember,
+} from '@/services';
 
 interface MenuItem {
   id: string;
@@ -50,6 +67,12 @@ const LAINNYA_MENU_GROUPS: readonly MenuGroup[] = [
         label: 'Profil Usaha',
         to: '/lainnya/profil-usaha',
         icon: Store,
+      },
+      {
+        id: 'anggota-keluarga',
+        label: 'Anggota Keluarga',
+        to: '/lainnya/anggota-keluarga',
+        icon: Users,
       },
     ],
   },
@@ -164,10 +187,114 @@ const LAINNYA_MENU_GROUPS: readonly MenuGroup[] = [
 ];
 
 export function LainnyaPage() {
+  const navigate = useNavigate();
+  const { session, signOut } = useAuth();
   const { lockNow } = useAppSecurity();
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
+  const { toastMessage, showToast } = useToast();
+
+  const [members, setMembers] = useState<FamilyMember[]>(() =>
+    getCachedFamilyMembers(),
+  );
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [logoutSheetOpen, setLogoutSheetOpen] = useState(false);
+  const [pendingSyncCount, setPendingSyncCount] = useState(0);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const businessId = session?.businessId ?? settings?.businessId ?? null;
+  const joinCode = session?.joinCode ?? settings?.businessJoinCode ?? null;
+  const businessName =
+    settings?.businessName || session?.businessName || 'Usaha Saya';
+
+  useEffect(() => {
+    if (!businessId) return;
+    fetchFamilyMembers(businessId)
+      .then((list) => setMembers(list))
+      .catch(() => {
+        // Gunakan cache lokal jika offline
+      });
+  }, [businessId]);
+
+  const handleCopyJoinCode = async () => {
+    if (!joinCode) return;
+    try {
+      await navigator.clipboard.writeText(joinCode);
+      setCopiedCode(true);
+      showToast('Kode gabung disalin');
+      window.setTimeout(() => setCopiedCode(false), 2000);
+    } catch {
+      showToast(`Kode gabung: ${joinCode}`);
+    }
+  };
+
+  const handleOpenLogoutSheet = async () => {
+    const count = await getPendingSyncCount();
+    setPendingSyncCount(count);
+    setLogoutSheetOpen(true);
+  };
+
+  const handleConfirmSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      setLogoutSheetOpen(false);
+      navigate('/masuk', { replace: true });
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-section">
+      <ToastNotice message={toastMessage} />
+
+      {/* Ringkasan Usaha, Kode Gabung & Anggota Keluarga */}
+      {joinCode && (
+        <section aria-label="Kode Gabung dan Anggota Keluarga">
+          <div className="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-card border border-outline-variant/60 flex flex-col gap-gutter-md">
+            <div className="flex items-start justify-between gap-gutter-md">
+              <div className="min-w-0">
+                <p className="font-label text-label-sm text-on-surface-variant">
+                  Profil Usaha Bersama
+                </p>
+                <p className="font-title text-title-lg text-on-surface truncate">
+                  {businessName}
+                </p>
+              </div>
+              <Link
+                to="/lainnya/anggota-keluarga"
+                className="min-h-[36px] px-gutter-sm rounded-full bg-primary-container text-primary font-label text-label-sm inline-flex items-center gap-1 shrink-0"
+              >
+                <Users className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+                <span>{Math.max(1, members.length)} Anggota</span>
+              </Link>
+            </div>
+
+            <div className="bg-surface-container-low rounded-md px-gutter-md py-gutter-sm border border-outline-variant/70 flex items-center justify-between gap-gutter-md">
+              <div>
+                <p className="font-label text-label-sm text-on-surface-variant">
+                  Kode Gabung Usaha
+                </p>
+                <p className="font-headline text-headline-md tracking-[0.2em] text-primary tabular-nums select-all">
+                  {joinCode}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyJoinCode}
+                className="min-h-[44px] px-gutter-md rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-md inline-flex items-center gap-gutter-xs shrink-0"
+              >
+                {copiedCode ? (
+                  <Check className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <Copy className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                )}
+                <span>{copiedCode ? 'Disalin' : 'Salin'}</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {LAINNYA_MENU_GROUPS.map((group) => (
         <section
@@ -213,13 +340,82 @@ export function LainnyaPage() {
       <section aria-label="Keluar Aplikasi">
         <button
           type="button"
-          onClick={lockNow}
+          onClick={handleOpenLogoutSheet}
           className="w-full min-h-[56px] bg-surface-container-lowest rounded-lg px-gutter-lg py-gutter-md shadow-card border border-outline-variant/60 hover:bg-expense-container/40 active:scale-[0.99] transition-colors duration-state-change flex items-center justify-center gap-gutter-sm text-expense"
         >
           <LogOut className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
           <span className="font-title text-title-md">Keluar</span>
         </button>
       </section>
+
+      {/* Bottom Sheet Konfirmasi Keluar / Ganti Akun */}
+      <BottomSheet
+        open={logoutSheetOpen}
+        onClose={() => setLogoutSheetOpen(false)}
+        title="Keluar atau Ganti Akun?"
+        subtitle={
+          session?.email
+            ? `${settings?.ownerName || session.fullName} • ${session.email}`
+            : 'Pilih tindakan keamanan atau keluar akun'
+        }
+        subtitleClassName="text-on-surface-variant font-body text-body-md"
+      >
+        {pendingSyncCount > 0 && (
+          <div className="bg-warning-container text-on-warning-container rounded-md p-gutter-md flex items-start gap-gutter-sm">
+            <AlertTriangle
+              className="w-5 h-5 shrink-0 mt-0.5"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+            <div className="flex flex-col gap-1">
+              <p className="font-title text-title-md">
+                Masih ada {pendingSyncCount} perubahan offline belum tersinkron
+              </p>
+              <p className="font-body text-body-md">
+                Jika Anda keluar sekarang sebelum tersambung internet, catatan
+                offline di perangkat ini dapat terhapus. Pastikan sudah
+                tersinkron atau buat cadangan JSON terlebih dahulu.
+              </p>
+            </div>
+          </div>
+        )}
+
+        <p className="font-body text-body-md text-on-surface-variant">
+          Keluar akan mengembalikan Anda ke halaman masuk sehingga Anda bisa
+          berpindah ke akun anggota keluarga lain.
+        </p>
+
+        <div className="flex flex-col gap-gutter-sm pt-gutter-xs">
+          <button
+            type="button"
+            disabled={signingOut}
+            onClick={handleConfirmSignOut}
+            className="w-full min-h-[52px] rounded-md bg-expense text-on-expense hover:opacity-95 disabled:opacity-50 font-label text-label-lg shadow-sm"
+          >
+            {signingOut ? 'Sedang Keluar…' : 'Ya, Keluar dari Akun'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setLogoutSheetOpen(false);
+              lockNow();
+            }}
+            className="w-full min-h-[48px] rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs"
+          >
+            <Lock className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+            <span>Kunci Layar Saja (PIN)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setLogoutSheetOpen(false)}
+            className="w-full min-h-[48px] rounded-md bg-surface-container text-on-surface hover:bg-surface-container-high font-label text-label-lg"
+          >
+            Batal
+          </button>
+        </div>
+      </BottomSheet>
     </div>
   );
 }

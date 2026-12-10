@@ -122,7 +122,7 @@ export function AsetPage() {
     return {
       id: tx.id,
       title: tx.title,
-      subtitle: `${formatTimeHHMM(tx.timestamp)} • ${assetName}`,
+      subtitle: `${formatTimeHHMM(tx.timestamp)} • ${assetName} • Oleh: ${tx.recordedByName || 'Pengguna'}`,
       displayAmount: delta,
       amountTone: tone,
       rawAmount: tx.amount,
@@ -243,10 +243,11 @@ export function AsetPage() {
                   recentAssetTxs.map((tx) => {
                     const delta = tx.assetDeltas[asset.id] ?? 0;
                     const isPositive = delta >= 0;
+                    const recorderName = tx.recordedByName || 'Pengguna';
                     const subMeta =
                       tx.type === 'brilink' && tx.fee > 0
-                        ? `${formatTimeHHMM(tx.timestamp)} • Admin ${formatRupiah(tx.fee)}`
-                        : formatTimeHHMM(tx.timestamp);
+                        ? `${formatTimeHHMM(tx.timestamp)} • Admin ${formatRupiah(tx.fee)} • Oleh: ${recorderName}`
+                        : `${formatTimeHHMM(tx.timestamp)} • Oleh: ${recorderName}`;
 
                     return (
                       <li key={tx.id}>

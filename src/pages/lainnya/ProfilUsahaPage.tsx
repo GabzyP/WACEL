@@ -2,11 +2,14 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   CakeSlice,
+  Check,
+  Copy,
   Landmark,
   ShoppingBasket,
   Smartphone,
   type LucideIcon,
 } from 'lucide-react';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { ToastNotice } from '@/components/ui/ToastNotice';
 import { db, type ActiveBusinessLines } from '@/db';
@@ -27,11 +30,13 @@ const BUSINESS_LINES: readonly BusinessLineItem[] = [
 ];
 
 export function ProfilUsahaPage() {
+  const { session, syncLocalSessionPatch } = useAuth();
   const settings = useLiveQuery(() => db.settings.get('app'), []);
 
   const [businessName, setBusinessName] = useState('Usaha Saya');
   const [address, setAddress] = useState('');
   const [openHours, setOpenHours] = useState('');
+  const [copiedCode, setCopiedCode] = useState(false);
   const [activeLines, setActiveLines] = useState<ActiveBusinessLines>({
     sembako: true,
     kue: true,
@@ -40,6 +45,20 @@ export function ProfilUsahaPage() {
   });
   const [initialized, setInitialized] = useState(false);
   const { toastMessage, showToast } = useToast();
+
+  const joinCode = session?.joinCode ?? settings?.businessJoinCode ?? null;
+
+  const handleCopyCode = async () => {
+    if (!joinCode) return;
+    try {
+      await navigator.clipboard.writeText(joinCode);
+      setCopiedCode(true);
+      showToast('Kode gabung usaha disalin');
+      window.setTimeout(() => setCopiedCode(false), 2000);
+    } catch {
+      showToast(`Kode gabung usaha: ${joinCode}`);
+    }
+  };
 
   useEffect(() => {
     if (settings && !initialized) {
@@ -57,18 +76,48 @@ export function ProfilUsahaPage() {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    const cleanName = businessName.trim() || 'Usaha Saya';
     await updateBusinessSettings({
-      businessName,
+      businessName: cleanName,
       businessAddress: address,
       openHours,
       activeBusinessLines: activeLines,
     });
+    syncLocalSessionPatch({ businessName: cleanName });
     showToast('Profil usaha berhasil disimpan');
   };
 
   return (
     <SubPageLayout title="Profil Usaha">
       <ToastNotice message={toastMessage} />
+
+      {joinCode && (
+        <section
+          aria-label="Kode Gabung Usaha"
+          className="bg-primary-container/60 border border-primary/30 rounded-lg px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md"
+        >
+          <div>
+            <p className="font-label text-label-sm text-on-primary-container">
+              Kode Gabung Keluarga
+            </p>
+            <p className="font-headline text-headline-md tracking-[0.2em] text-primary tabular-nums select-all">
+              {joinCode}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleCopyCode}
+            className="min-h-[44px] px-gutter-md rounded-md bg-surface-container-lowest text-primary border border-primary/30 hover:bg-primary hover:text-on-primary transition-colors duration-state-change font-label text-label-md inline-flex items-center gap-gutter-xs shrink-0"
+          >
+            {copiedCode ? (
+              <Check className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Copy className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+            )}
+            <span>{copiedCode ? 'Disalin' : 'Salin'}</span>
+          </button>
+        </section>
+      )}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-lg">
         {/* Business Identity Card */}

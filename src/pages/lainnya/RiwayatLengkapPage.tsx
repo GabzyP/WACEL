@@ -166,6 +166,7 @@ export function RiwayatLengkapPage() {
         !normalizedQuery ||
         tx.title.toLowerCase().includes(normalizedQuery) ||
         tx.note.toLowerCase().includes(normalizedQuery) ||
+        (tx.recordedByName ?? '').toLowerCase().includes(normalizedQuery) ||
         getTransactionAssetSubtitle(tx).toLowerCase().includes(normalizedQuery);
 
       return matchDate && matchType && matchAsset && matchQuery;
@@ -187,7 +188,7 @@ export function RiwayatLengkapPage() {
     return {
       id: selectedTx.id,
       title: selectedTx.title,
-      subtitle: `${formatTimeHHMM(selectedTx.timestamp)} • ${getTransactionAssetSubtitle(selectedTx)}`,
+      subtitle: `${formatTimeHHMM(selectedTx.timestamp)} • ${getTransactionAssetSubtitle(selectedTx)} • Oleh: ${selectedTx.recordedByName || 'Pengguna'}`,
       displayAmount: display.amount,
       amountTone: display.tone,
       rawAmount: selectedTx.amount,
@@ -340,7 +341,8 @@ export function RiwayatLengkapPage() {
                             </p>
                             <p className="font-body text-body-md text-on-surface-variant">
                               {formatTimeHHMM(tx.timestamp)} •{' '}
-                              {getTransactionAssetSubtitle(tx)}
+                              {getTransactionAssetSubtitle(tx)} • Oleh:{' '}
+                              {tx.recordedByName || 'Pengguna'}
                             </p>
                           </div>
                         </div>

@@ -1,4 +1,5 @@
 export * from './calculations';
+export * from './authService';
 export * from './settingsService';
 export * from './assetService';
 export * from './catalogService';

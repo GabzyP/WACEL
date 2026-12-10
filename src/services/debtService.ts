@@ -6,6 +6,7 @@ import type {
   DebtType,
   TransactionRecord,
 } from '@/db/schema';
+import { getActiveRecorder } from '@/services/authService';
 
 function makeId(prefix: string): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -62,6 +63,8 @@ export async function recordDebtPayment(input: {
   if (safeAmount <= 0) {
     throw new Error('Nominal pembayaran harus lebih dari Rp 0.');
   }
+
+  const recorder = await getActiveRecorder();
 
   return db.transaction(
     'rw',
@@ -122,6 +125,10 @@ export async function recordDebtPayment(input: {
         expenseImpact: isPiutang ? 0 : safeAmount,
         netProfitImpact: isPiutang ? safeAmount : -safeAmount,
         note: input.note?.trim() || debt.note,
+        recordedById: recorder.recordedById,
+        recordedByName: recorder.recordedByName,
+        updatedAt: now,
+        deletedAt: null,
       };
 
       await db.debts.put(updatedDebt);
