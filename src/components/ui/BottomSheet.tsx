@@ -6,6 +6,7 @@ export interface BottomSheetProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  subtitleClassName?: string;
   children: ReactNode;
 }
 
@@ -14,6 +15,7 @@ export function BottomSheet({
   onClose,
   title,
   subtitle,
+  subtitleClassName = 'text-on-surface-variant',
   children,
 }: BottomSheetProps) {
   useEffect(() => {
@@ -41,16 +43,27 @@ export function BottomSheet({
           onClose();
         }
       }}
-      className="fixed inset-0 z-40 bg-on-surface/40 flex items-end justify-center"
+      className="fixed inset-0 z-40 bg-on-surface/40 flex items-end justify-center animate-backdrop-in"
     >
-      <div className="w-full max-w-[430px] max-h-[88dvh] overflow-y-auto bg-surface-container-lowest rounded-t-xl p-gutter-xl pb-[calc(20px+env(safe-area-inset-bottom))] flex flex-col gap-gutter-md shadow-xl">
+      <div className="w-full max-w-[430px] max-h-[90dvh] overflow-y-auto bg-surface-container-lowest rounded-t-xl px-gutter-xl pt-gutter-md pb-[calc(20px+env(safe-area-inset-bottom))] flex flex-col gap-gutter-md shadow-xl animate-sheet-in">
+        {/* Handle bar */}
+        <div
+          aria-hidden="true"
+          className="w-10 h-1 rounded-full bg-outline-variant mx-auto shrink-0"
+        />
+
         <div className="flex items-start justify-between gap-gutter-md">
           <div className="min-w-0">
             <h2 className="font-headline text-headline-md text-on-surface leading-snug">
               {title}
             </h2>
             {subtitle && (
-              <p className="font-headline text-headline-md text-on-surface-variant tabular-nums mt-gutter-xs">
+              <p
+                className={[
+                  'font-headline text-headline-md tabular-nums mt-gutter-xs',
+                  subtitleClassName,
+                ].join(' ')}
+              >
                 {subtitle}
               </p>
             )}

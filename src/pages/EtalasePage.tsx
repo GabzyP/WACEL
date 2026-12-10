@@ -1,15 +1,22 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, Minus, Plus, Search } from 'lucide-react';
-import { BottomSheet } from '@/components/ui/BottomSheet';
+import {
+  PesananKueSheet,
+  StokConfirmSheet,
+  type PesananKuePayload,
+  type SelectedStokItem,
+  type StokConfirmPayload,
+} from '@/components/sheets';
 import { MediaThumb } from '@/components/ui/MediaThumb';
+import { ToastNotice } from '@/components/ui/ToastNotice';
 import {
   KUE_PRODUCTS_MOCK,
   SEMBAKO_PRODUCTS_MOCK,
-  type AssetId,
   type KueProductMock,
   type SembakoProductMock,
 } from '@/data/mockData';
 import { formatRupiah } from '@/lib/format';
+import { useToast } from '@/lib/useToast';
 
 type EtalaseFilter = 'semua' | 'sembako' | 'kue';
 
@@ -17,12 +24,6 @@ const FILTER_TABS: readonly { id: EtalaseFilter; label: string }[] = [
   { id: 'semua', label: 'Semua' },
   { id: 'sembako', label: 'Sembako' },
   { id: 'kue', label: 'Kue' },
-];
-
-const ASSET_OPTIONS: readonly { id: AssetId; label: string }[] = [
-  { id: 'cash', label: 'Cash' },
-  { id: 'bri', label: 'BRI' },
-  { id: 'jolona', label: 'JOLONA' },
 ];
 
 function getStockBadge(product: SembakoProductMock) {
@@ -50,13 +51,8 @@ export function EtalasePage() {
   // Negatif = Stok Keluar (penjualan), Positif = Stok Masuk (kulakan)
   const [deltas, setDeltas] = useState<Record<string, number>>({});
   const [confirmSheetOpen, setConfirmSheetOpen] = useState(false);
-  const [selectedAsset, setSelectedAsset] = useState<AssetId>('cash');
-  const [strukTotal, setStrukTotal] = useState('');
-  const [notes, setNotes] = useState('');
-
-  // Bottom sheet pesanan kue
   const [selectedKue, setSelectedKue] = useState<KueProductMock | null>(null);
-  const [kueAsset, setKueAsset] = useState<AssetId>('cash');
+  const { toastMessage, showToast } = useToast();
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -98,39 +94,41 @@ export function EtalasePage() {
   };
 
   const selectionSummary = useMemo(() => {
-    const items: { product: SembakoProductMock; rawDelta: number; count: number }[] =
-      [];
+    const items: SelectedStokItem[] = [];
     let totalCount = 0;
     let totalSalesRp = 0;
-    let direction: -1 | 1 = -1;
+    let hasPositive = false;
 
     for (const product of SEMBAKO_PRODUCTS_MOCK) {
       const rawDelta = deltas[product.id] ?? 0;
       if (rawDelta !== 0) {
+        if (rawDelta > 0) hasPositive = true;
         const count = Math.abs(rawDelta);
         totalCount += count;
         totalSalesRp += count * product.price;
-        direction = rawDelta < 0 ? -1 : 1;
-        items.push({ product, rawDelta, count });
+        items.push({ product, count });
       }
     }
-
-    const isStockOut = items.every((item) => item.rawDelta < 0);
 
     return {
       items,
       totalCount,
       totalSalesRp,
-      direction,
-      isStockOut,
+      mode: (hasPositive ? 'stock_in' : 'stock_out') as 'stock_out' | 'stock_in',
     };
   }, [deltas]);
 
-  const handleSaveConfirm = () => {
+  const handleConfirmStok = (payload: StokConfirmPayload) => {
     setConfirmSheetOpen(false);
     setDeltas({});
-    setStrukTotal('');
-    setNotes('');
+    const label =
+      payload.mode === 'stock_out' ? 'Stok keluar' : 'Stok masuk';
+    showToast(`${label} dicatat (${formatRupiah(payload.totalAmount)})`);
+  };
+
+  const handleSaveKueOrder = (payload: PesananKuePayload) => {
+    setSelectedKue(null);
+    showToast(`Pesanan ${payload.kue.name} untuk ${payload.customerName} dicatat`);
   };
 
   const hasSelection = selectionSummary.totalCount > 0;
@@ -142,6 +140,8 @@ export function EtalasePage() {
         hasSelection ? 'pb-20' : '',
       ].join(' ')}
     >
+      <ToastNotice message={toastMessage} />
+
       {/* Search Input */}
       <div className="relative">
         <Search
@@ -368,7 +368,7 @@ export function EtalasePage() {
           >
             <CheckCircle2 className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
             <span>
-              {selectionSummary.isStockOut
+              {selectionSummary.mode === 'stock_out'
                 ? `Konfirmasi Stok Keluar (${selectionSummary.totalCount} barang)`
                 : `Konfirmasi Stok Masuk (${selectionSummary.totalCount} barang)`}
             </span>
@@ -376,259 +376,23 @@ export function EtalasePage() {
         </div>
       )}
 
-      {/* Confirmation Bottom Sheet (Stok Keluar / Stok Masuk) */}
-      <BottomSheet
+      {/* Bottom Sheet 1: Konfirmasi Stok Keluar / Stok Masuk */}
+      <StokConfirmSheet
         open={confirmSheetOpen}
         onClose={() => setConfirmSheetOpen(false)}
-        title={
-          selectionSummary.isStockOut
-            ? 'Konfirmasi Stok Keluar'
-            : 'Konfirmasi Stok Masuk'
-        }
-      >
-        <div className="bg-surface-container-low rounded-md p-gutter-md flex flex-col gap-gutter-sm divide-y divide-outline-variant">
-          {selectionSummary.items.map(({ product, count }) => (
-            <div
-              key={product.id}
-              className="flex items-center justify-between pt-gutter-xs first:pt-0 gap-gutter-sm"
-            >
-              <span className="font-body text-body-md text-on-surface">
-                {product.name} × {count}
-              </span>
-              <span className="font-title text-title-md text-on-surface tabular-nums shrink-0">
-                {formatRupiah(count * product.price)}
-              </span>
-            </div>
-          ))}
-        </div>
+        mode={selectionSummary.mode}
+        items={selectionSummary.items}
+        totalSalesRp={selectionSummary.totalSalesRp}
+        onConfirm={handleConfirmStok}
+      />
 
-        {selectionSummary.isStockOut ? (
-          <div className="flex items-center justify-between bg-income-container rounded-md px-gutter-lg py-gutter-md">
-            <span className="font-label text-label-lg text-on-income-container">
-              Total Penjualan
-            </span>
-            <span className="font-headline text-headline-md text-on-income-container tabular-nums">
-              {formatRupiah(selectionSummary.totalSalesRp)}
-            </span>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-gutter-xs">
-            <label
-              htmlFor="input-struk"
-              className="font-label text-label-lg text-on-surface"
-            >
-              Total Belanja Sesuai Struk
-            </label>
-            <input
-              id="input-struk"
-              type="number"
-              inputMode="numeric"
-              value={strukTotal}
-              onChange={(event) => setStrukTotal(event.target.value)}
-              placeholder="Contoh: 250000"
-              className="w-full min-h-[48px] px-gutter-lg py-gutter-md rounded-md bg-surface-container-lowest border border-outline-variant text-title-md text-on-surface tabular-nums focus:border-primary focus:ring-primary"
-            />
-          </div>
-        )}
-
-        <div className="flex flex-col gap-gutter-xs">
-          <span className="font-label text-label-lg text-on-surface">
-            Pilih Aset <span className="text-expense">*</span>
-          </span>
-          <div className="grid grid-cols-3 gap-gutter-sm">
-            {ASSET_OPTIONS.map((asset) => {
-              const isSelected = selectedAsset === asset.id;
-              return (
-                <button
-                  key={asset.id}
-                  type="button"
-                  onClick={() => setSelectedAsset(asset.id)}
-                  className={[
-                    'min-h-[48px] rounded-md font-label text-label-lg transition-colors duration-state-change',
-                    isSelected
-                      ? 'bg-primary text-on-primary'
-                      : 'bg-surface-container text-on-surface hover:bg-surface-container-high',
-                  ].join(' ')}
-                >
-                  {asset.label}
-                </button>
-              );
-            })}
-          </div>
-          <p
-            className={[
-              'font-label text-label-md mt-gutter-xs',
-              selectionSummary.isStockOut ? 'text-income' : 'text-expense',
-            ].join(' ')}
-          >
-            {selectionSummary.isStockOut
-              ? 'Saldo aset terpilih akan bertambah'
-              : 'Saldo aset terpilih akan berkurang'}
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-gutter-xs">
-          <input
-            type="text"
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            placeholder="Tambahkan catatan…"
-            className="w-full min-h-[48px] px-gutter-lg py-gutter-md rounded-md bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-primary"
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-gutter-md">
-          <button
-            type="button"
-            onClick={() => setConfirmSheetOpen(false)}
-            className="min-h-[52px] rounded-md bg-surface-container text-on-surface hover:bg-surface-container-high font-label text-label-lg"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            onClick={handleSaveConfirm}
-            className="min-h-[52px] rounded-md bg-primary text-on-primary hover:bg-on-primary-container font-label text-label-lg shadow-sm"
-          >
-            Simpan Transaksi
-          </button>
-        </div>
-      </BottomSheet>
-
-      {/* Bottom Sheet: Catat Pesanan Kue */}
-      <BottomSheet
+      {/* Bottom Sheet 2: Pesanan Kue Baru */}
+      <PesananKueSheet
         open={selectedKue !== null}
+        kue={selectedKue}
         onClose={() => setSelectedKue(null)}
-        title={selectedKue ? `Pesanan: ${selectedKue.name}` : 'Catat Pesanan Kue'}
-        subtitle={selectedKue ? formatRupiah(selectedKue.price) : undefined}
-      >
-        <div className="flex flex-col gap-gutter-md">
-          <div className="flex flex-col gap-gutter-xs">
-            <label
-              htmlFor="kue-pemesan"
-              className="font-label text-label-md text-on-surface"
-            >
-              Nama Pemesan
-            </label>
-            <input
-              id="kue-pemesan"
-              type="text"
-              placeholder="Contoh: Ibu Dewi"
-              className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:border-primary focus:ring-primary"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-gutter-sm">
-            <div className="flex flex-col gap-gutter-xs">
-              <label
-                htmlFor="kue-qty"
-                className="font-label text-label-md text-on-surface"
-              >
-                Jumlah
-              </label>
-              <input
-                id="kue-qty"
-                type="number"
-                min={1}
-                defaultValue={1}
-                className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums focus:border-primary focus:ring-primary"
-              />
-            </div>
-            <div className="flex flex-col gap-gutter-xs">
-              <label
-                htmlFor="kue-tanggal"
-                className="font-label text-label-md text-on-surface"
-              >
-                Tanggal Ambil
-              </label>
-              <input
-                id="kue-tanggal"
-                type="date"
-                className="w-full min-h-[48px] px-gutter-md rounded-md bg-surface-container-lowest border border-outline-variant text-body-md tabular-nums focus:border-primary focus:ring-primary"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-gutter-sm">
-            <div className="flex flex-col gap-gutter-xs">
-              <label
-                htmlFor="kue-total"
-                className="font-label text-label-md text-on-surface"
-              >
-                Total Harga
-              </label>
-              <input
-                id="kue-total"
-                type="number"
-                inputMode="numeric"
-                defaultValue={selectedKue?.price ?? 0}
-                className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums focus:border-primary focus:ring-primary"
-              />
-            </div>
-            <div className="flex flex-col gap-gutter-xs">
-              <label
-                htmlFor="kue-dp"
-                className="font-label text-label-md text-on-surface"
-              >
-                Uang Muka (DP)
-              </label>
-              <input
-                id="kue-dp"
-                type="number"
-                inputMode="numeric"
-                placeholder="Contoh: 50000"
-                className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-title-md tabular-nums focus:border-primary focus:ring-primary"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-md text-on-surface">
-              Aset Penerima
-            </span>
-            <div className="grid grid-cols-3 gap-gutter-sm">
-              {ASSET_OPTIONS.map((asset) => (
-                <button
-                  key={asset.id}
-                  type="button"
-                  onClick={() => setKueAsset(asset.id)}
-                  className={[
-                    'min-h-[44px] rounded-md font-label text-label-md transition-colors duration-state-change',
-                    kueAsset === asset.id
-                      ? 'bg-primary text-on-primary'
-                      : 'bg-surface-container text-on-surface',
-                  ].join(' ')}
-                >
-                  {asset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <input
-            type="text"
-            placeholder="Catatan rasa, tulisan, atau jam ambil…"
-            className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-md focus:border-primary focus:ring-primary"
-          />
-
-          <div className="grid grid-cols-2 gap-gutter-md">
-            <button
-              type="button"
-              onClick={() => setSelectedKue(null)}
-              className="min-h-[52px] rounded-md bg-surface-container text-on-surface font-label text-label-lg"
-            >
-              Batal
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedKue(null)}
-              className="min-h-[52px] rounded-md bg-primary text-on-primary font-label text-label-lg shadow-sm"
-            >
-              Simpan Pesanan
-            </button>
-          </div>
-        </div>
-      </BottomSheet>
+        onSave={handleSaveKueOrder}
+      />
     </div>
   );
 }

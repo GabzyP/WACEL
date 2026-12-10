@@ -4,21 +4,25 @@ import {
   ArrowLeftRight,
   ChevronRight,
   Landmark,
-  Pencil,
   Smartphone,
-  Trash2,
   Utensils,
   Wallet,
 } from 'lucide-react';
 import { ProfitLossCard } from '@/components/ringkasan/ProfitLossCard';
-import { BottomSheet } from '@/components/ui/BottomSheet';
+import {
+  DetailRiwayatSheet,
+  type HistoryEditPayload,
+  type HistorySheetItem,
+} from '@/components/sheets';
 import { MediaThumb } from '@/components/ui/MediaThumb';
+import { ToastNotice } from '@/components/ui/ToastNotice';
 import {
   DAILY_SUMMARY_MOCK,
   RECENT_ACTIVITIES_MOCK,
   type ActivityHistoryItem,
 } from '@/data/mockData';
 import { formatRupiah } from '@/lib/format';
+import { useToast } from '@/lib/useToast';
 
 function formatActivityAmount(item: ActivityHistoryItem): string {
   if (item.amountTone === 'income') {
@@ -77,11 +81,43 @@ function ActivityAvatar({ item }: { item: ActivityHistoryItem }) {
 }
 
 export function RingkasanPage() {
+  const [activities, setActivities] = useState<ActivityHistoryItem[]>(
+    RECENT_ACTIVITIES_MOCK,
+  );
   const [selectedActivity, setSelectedActivity] =
     useState<ActivityHistoryItem | null>(null);
+  const { toastMessage, showToast } = useToast();
+
+  const sheetItem: HistorySheetItem | null = selectedActivity
+    ? {
+        id: selectedActivity.id,
+        title: selectedActivity.title,
+        subtitle: `${selectedActivity.time} • ${selectedActivity.assetLabel}`,
+        amount: selectedActivity.amount,
+        amountTone: selectedActivity.amountTone,
+      }
+    : null;
+
+  const handleEditSave = (payload: HistoryEditPayload) => {
+    setActivities((prev) =>
+      prev.map((item) =>
+        item.id === payload.id
+          ? { ...item, title: payload.title, amount: payload.amount }
+          : item,
+      ),
+    );
+    showToast('Perubahan riwayat disimpan (simulasi)');
+  };
+
+  const handleDeleteConfirm = (id: string) => {
+    setActivities((prev) => prev.filter((item) => item.id !== id));
+    showToast('Riwayat transaksi dihapus (simulasi)');
+  };
 
   return (
     <div className="flex flex-col gap-gutter-lg">
+      <ToastNotice message={toastMessage} />
+
       {/* Main Profit / Loss Card (Blue when positive/zero, Red when negative) */}
       <section aria-label="Laba atau Rugi Bersih Hari Ini">
         <ProfitLossCard
@@ -130,46 +166,57 @@ export function RingkasanPage() {
         </div>
 
         <div className="bg-surface-container-lowest rounded-lg shadow-card border border-outline-variant/60 overflow-hidden">
-          <ul className="divide-y divide-outline-variant">
-            {RECENT_ACTIVITIES_MOCK.map((item) => {
-              const amountColorClass =
-                item.amountTone === 'income'
-                  ? 'text-income'
-                  : item.amountTone === 'expense'
-                    ? 'text-expense'
-                    : 'text-on-surface';
+          {activities.length === 0 ? (
+            <div className="p-gutter-xl text-center flex flex-col gap-gutter-sm">
+              <p className="font-title text-title-md text-on-surface">
+                Belum ada kegiatan hari ini
+              </p>
+              <p className="font-body text-body-md text-on-surface-variant">
+                Mulai catat penjualan dari tab Etalase atau Aset.
+              </p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-outline-variant">
+              {activities.map((item) => {
+                const amountColorClass =
+                  item.amountTone === 'income'
+                    ? 'text-income'
+                    : item.amountTone === 'expense'
+                      ? 'text-expense'
+                      : 'text-on-surface';
 
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedActivity(item)}
-                    className="w-full text-left px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change"
-                  >
-                    <div className="flex items-center gap-gutter-md min-w-0">
-                      <ActivityAvatar item={item} />
-                      <div className="min-w-0">
-                        <p className="font-title text-title-md text-on-surface text-balance">
-                          {item.title}
-                        </p>
-                        <p className="font-body text-body-md text-on-surface-variant">
-                          {item.time} • {item.assetLabel}
-                        </p>
-                      </div>
-                    </div>
-                    <span
-                      className={[
-                        'font-title text-title-md tabular-nums shrink-0',
-                        amountColorClass,
-                      ].join(' ')}
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedActivity(item)}
+                      className="w-full text-left px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change"
                     >
-                      {formatActivityAmount(item)}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+                      <div className="flex items-center gap-gutter-md min-w-0">
+                        <ActivityAvatar item={item} />
+                        <div className="min-w-0">
+                          <p className="font-title text-title-md text-on-surface text-balance">
+                            {item.title}
+                          </p>
+                          <p className="font-body text-body-md text-on-surface-variant">
+                            {item.time} • {item.assetLabel}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={[
+                          'font-title text-title-md tabular-nums shrink-0',
+                          amountColorClass,
+                        ].join(' ')}
+                      >
+                        {formatActivityAmount(item)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
 
         <button
@@ -180,34 +227,14 @@ export function RingkasanPage() {
         </button>
       </section>
 
-      {/* Transaction Action Bottom Sheet */}
-      <BottomSheet
-        open={selectedActivity !== null}
+      {/* Bottom Sheet: Detail / Edit / Hapus Riwayat */}
+      <DetailRiwayatSheet
+        open={sheetItem !== null}
+        item={sheetItem}
         onClose={() => setSelectedActivity(null)}
-        title={selectedActivity?.title ?? 'Detail Transaksi'}
-        subtitle={
-          selectedActivity ? formatActivityAmount(selectedActivity) : 'Rp 0'
-        }
-      >
-        <div className="grid grid-cols-2 gap-gutter-md pt-gutter-xs">
-          <button
-            type="button"
-            onClick={() => setSelectedActivity(null)}
-            className="min-h-[52px] rounded-md bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary active:scale-[0.99] transition-colors duration-state-change font-title text-title-md flex items-center justify-center gap-gutter-sm"
-          >
-            <Pencil className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
-            <span>Edit</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelectedActivity(null)}
-            className="min-h-[52px] rounded-md bg-expense-container text-on-expense-container hover:bg-expense hover:text-on-expense active:scale-[0.99] transition-colors duration-state-change font-title text-title-md flex items-center justify-center gap-gutter-sm"
-          >
-            <Trash2 className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
-            <span>Hapus</span>
-          </button>
-        </div>
-      </BottomSheet>
+        onEditSave={handleEditSave}
+        onDeleteConfirm={handleDeleteConfirm}
+      />
     </div>
   );
 }
