@@ -5,11 +5,12 @@ import type {
   CategoryRecord,
   DebtRecord,
   ProductRecord,
+  SyncQueueRecord,
   TransactionRecord,
 } from '@/db/schema';
 
 export const WACEL_DB_NAME = 'wacel_db';
-export const WACEL_SCHEMA_VERSION = 3;
+export const WACEL_SCHEMA_VERSION = 4;
 
 const LOCAL_PRODUCT_IMAGES: Record<string, string> = {
   'prod-beras': '/images/beras.svg',
@@ -33,6 +34,7 @@ export class WacelDatabase extends Dexie {
   products!: EntityTable<ProductRecord, 'id'>;
   transactions!: EntityTable<TransactionRecord, 'id'>;
   debts!: EntityTable<DebtRecord, 'id'>;
+  sync_queue!: EntityTable<SyncQueueRecord, 'id'>;
 
   constructor() {
     super(WACEL_DB_NAME);
@@ -57,7 +59,7 @@ export class WacelDatabase extends Dexie {
       debts: 'id, type, status, createdAt, dueDate',
     });
 
-    this.version(WACEL_SCHEMA_VERSION)
+    this.version(3)
       .stores({
         settings: 'id',
         assets: 'id, order',
@@ -99,6 +101,41 @@ export class WacelDatabase extends Dexie {
               record.imageUrl = firstProdId
                 ? LOCAL_PRODUCT_IMAGES[firstProdId]
                 : undefined;
+            }
+          });
+      });
+
+    this.version(WACEL_SCHEMA_VERSION)
+      .stores({
+        settings: 'id',
+        assets: 'id, order',
+        categories: 'id, type, name, createdAt',
+        products: 'id, categoryId, type, name, createdAt',
+        transactions:
+          'id, type, timestamp, businessLine, fromAssetId, toAssetId, debtId, recordedById',
+        debts: 'id, type, status, createdAt, dueDate',
+        sync_queue: '++id, table, recordId, createdAt',
+      })
+      .upgrade(async (tx) => {
+        const settings = (await tx.table('settings').get('app')) as
+          | AppSettings
+          | undefined;
+        const fallbackName =
+          settings?.greetingName?.trim() ||
+          settings?.ownerName?.trim() ||
+          'Pengguna';
+        await tx
+          .table('transactions')
+          .toCollection()
+          .modify((record: TransactionRecord) => {
+            if (!record.recordedByName) {
+              record.recordedByName = fallbackName;
+            }
+            if (record.recordedById === undefined) {
+              record.recordedById = settings?.userId ?? null;
+            }
+            if (record.updatedAt === undefined) {
+              record.updatedAt = record.timestamp;
             }
           });
       });

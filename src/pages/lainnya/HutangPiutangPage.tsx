@@ -195,10 +195,25 @@ export function HutangPiutangPage() {
         className="flex flex-col gap-gutter-md"
       >
         {visibleRecords.length === 0 ? (
-          <div className="bg-surface-container-lowest rounded-lg p-gutter-xl shadow-card border border-outline-variant/60 text-center">
-            <p className="font-body text-body-md text-on-surface-variant">
-              Belum ada catatan {activeTab === 'piutang' ? 'piutang' : 'hutang'}.
+          <div className="bg-surface-container-lowest rounded-lg p-gutter-xl shadow-card border border-outline-variant/60 text-center flex flex-col items-center gap-gutter-sm">
+            <p className="font-title text-title-md text-on-surface">
+              Belum ada catatan {activeTab === 'piutang' ? 'piutang' : 'hutang'}
             </p>
+            <p className="font-body text-body-md text-on-surface-variant">
+              {activeTab === 'piutang'
+                ? 'Catat kasbon pelanggan di sini agar mudah dipantau dan ditagih.'
+                : 'Catat tempo atau hutang ke pemasok di sini agar pembayaran tertata.'}
+            </p>
+            <button
+              type="button"
+              onClick={openCatatSheet}
+              className="mt-gutter-xs min-h-[44px] px-gutter-lg rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs"
+            >
+              <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+              <span>
+                Catat {activeTab === 'piutang' ? 'Piutang' : 'Hutang'}
+              </span>
+            </button>
           </div>
         ) : (
           visibleRecords.map((record) => {

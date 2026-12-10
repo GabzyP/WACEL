@@ -294,10 +294,14 @@ export function RiwayatLengkapPage() {
       {groupedRows.length === 0 ? (
         <div className="bg-surface-container-lowest rounded-lg p-gutter-xl shadow-card border border-outline-variant/60 text-center flex flex-col gap-gutter-xs">
           <p className="font-title text-title-md text-on-surface">
-            Tidak ada transaksi yang cocok
+            {transactions.length === 0
+              ? 'Belum ada riwayat transaksi'
+              : 'Tidak ada transaksi yang cocok'}
           </p>
           <p className="font-body text-body-md text-on-surface-variant">
-            Coba ubah filter atau kata kunci pencarian.
+            {transactions.length === 0
+              ? 'Semua transaksi dari Etalase dan Aset akan otomatis tercatat di sini.'
+              : 'Coba ubah filter atau kata kunci pencarian.'}
           </p>
         </div>
       ) : (

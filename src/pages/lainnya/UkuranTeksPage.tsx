@@ -3,7 +3,6 @@ import { CheckCircle2, Circle, Moon } from 'lucide-react';
 import { SubPageLayout } from '@/components/layout/SubPageLayout';
 import { MediaThumb } from '@/components/ui/MediaThumb';
 import { ToastNotice } from '@/components/ui/ToastNotice';
-import { SEMBAKO_PRODUCTS_MOCK } from '@/data/mockData';
 import { db } from '@/db';
 import { useToast } from '@/lib/useToast';
 import { updateDisplaySettings } from '@/services';
@@ -49,8 +48,7 @@ export function UkuranTeksPage() {
         <div className="bg-surface-container-lowest rounded-lg p-gutter-lg shadow-card border border-outline-variant/60 flex items-center justify-between gap-gutter-md">
           <div className="flex items-center gap-gutter-md min-w-0">
             <MediaThumb
-              src={SEMBAKO_PRODUCTS_MOCK[0].imageUrl}
-              alt="Beras Pandan 5 kg"
+              alt="Contoh produk sembako"
               fallbackKind="sembako"
               className="w-11 h-11 rounded-full border border-outline-variant/60 shrink-0"
               iconClassName="w-5 h-5"
@@ -63,7 +61,7 @@ export function UkuranTeksPage() {
                     : 'font-title text-title-md text-on-surface'
                 }
               >
-                Jual Beras 5 kg &amp; Telur
+                Contoh Penjualan Sembako
               </p>
               <p
                 className={
@@ -72,7 +70,7 @@ export function UkuranTeksPage() {
                     : 'font-body text-body-md text-on-surface-variant'
                 }
               >
-                14:35 • Cash
+                10:00 • Cash
               </p>
             </div>
           </div>
@@ -84,7 +82,7 @@ export function UkuranTeksPage() {
                 : 'font-title text-title-md',
             ].join(' ')}
           >
-            +Rp 102.000
+            +Rp 50.000
           </span>
         </div>
       </section>

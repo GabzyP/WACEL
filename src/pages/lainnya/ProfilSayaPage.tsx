@@ -11,8 +11,8 @@ import { updateProfileSettings } from '@/services';
 export function ProfilSayaPage() {
   const settings = useLiveQuery(() => db.settings.get('app'), []);
 
-  const [fullName, setFullName] = useState('Ibu Siti Aminah');
-  const [phone, setPhone] = useState('0812-3456-7890');
+  const [fullName, setFullName] = useState('Pengguna');
+  const [phone, setPhone] = useState('');
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
   const [initialized, setInitialized] = useState(false);
   const { toastMessage, showToast } = useToast();
@@ -104,6 +104,7 @@ export function ProfilSayaPage() {
             type="text"
             value={fullName}
             onChange={(event) => setFullName(event.target.value)}
+            placeholder="Masukkan nama Anda"
             className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg text-on-surface focus:border-primary focus:ring-primary"
           />
         </div>
@@ -120,6 +121,7 @@ export function ProfilSayaPage() {
             type="tel"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
+            placeholder="Contoh: 0812-3456-7890"
             className="w-full min-h-[48px] px-gutter-lg rounded-md bg-surface-container-lowest border border-outline-variant text-body-lg tabular-nums text-on-surface focus:border-primary focus:ring-primary"
           />
         </div>

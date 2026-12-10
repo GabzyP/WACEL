@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Info } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import type { AssetId } from '@/data/mockData';
+import type { AssetId } from '@/db/schema';
 
 export interface PindahkanSaldoPayload {
   fromAsset: AssetId;

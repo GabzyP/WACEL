@@ -12,11 +12,11 @@ export async function updateProfileSettings(input: {
   phone: string;
   avatarUrl?: string;
 }): Promise<void> {
-  const ownerName = input.ownerName.trim();
+  const ownerName = input.ownerName.trim() || 'Pengguna';
   const parts = ownerName.split(/\s+/).filter(Boolean);
   const derivedGreeting =
     input.greetingName?.trim() ||
-    (parts.length >= 2 ? `${parts[0]} ${parts[1]}` : ownerName || 'Ibu Siti');
+    (parts.length >= 2 ? `${parts[0]} ${parts[1]}` : ownerName || 'Pengguna');
 
   await db.settings.update('app', {
     ownerName,
@@ -33,7 +33,7 @@ export async function updateBusinessSettings(input: {
   activeBusinessLines: ActiveBusinessLines;
 }): Promise<void> {
   await db.settings.update('app', {
-    businessName: input.businessName.trim(),
+    businessName: input.businessName.trim() || 'Usaha Saya',
     businessAddress: input.businessAddress.trim(),
     openHours: input.openHours.trim(),
     activeBusinessLines: input.activeBusinessLines,

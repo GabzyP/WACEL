@@ -1,6 +1,8 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { db } from '@/db';
+import { db, ensureDatabaseSeeded } from '@/db';
+import { resetSeedPromiseForTest } from '@/db/seed';
+import { getAvatarInitial } from '@/lib/format';
 import {
   calculateTodaySummary,
   calculateTotalAssets,
@@ -42,12 +44,12 @@ async function resetWithCleanFixtures() {
 
       await db.settings.put({
         id: 'app',
-        ownerName: 'Ibu Siti Aminah',
-        greetingName: 'Ibu Siti',
-        phone: '0812-3456-7890',
-        businessName: 'Warung WACEL Siti',
-        businessAddress: 'Jl. Melati No. 14',
-        openHours: '06.00 - 21.00',
+        ownerName: 'Pengguna',
+        greetingName: 'Pengguna',
+        phone: '',
+        businessName: 'Usaha Saya',
+        businessAddress: '',
+        openHours: '',
         activeBusinessLines: {
           sembako: true,
           kue: true,
@@ -341,5 +343,49 @@ describe('WACEL Core Financial Logic & Atomic Rollback', () => {
       .orderBy('createdAt')
       .toArray();
     expect(categoriesByCreatedAt.length).toBe(1);
+  });
+
+  it('menginisialisasi database baru dalam keadaan bersih tanpa data dummy (saldo 0 & Pengguna)', async () => {
+    await db.transaction(
+      'rw',
+      [
+        db.settings,
+        db.assets,
+        db.categories,
+        db.products,
+        db.transactions,
+        db.debts,
+      ],
+      async () => {
+        await Promise.all([
+          db.settings.clear(),
+          db.assets.clear(),
+          db.categories.clear(),
+          db.products.clear(),
+          db.transactions.clear(),
+          db.debts.clear(),
+        ]);
+      },
+    );
+
+    resetSeedPromiseForTest();
+    await ensureDatabaseSeeded();
+
+    const settings = await db.settings.get('app');
+    expect(settings?.ownerName).toBe('Pengguna');
+    expect(settings?.greetingName).toBe('Pengguna');
+    expect(settings?.businessName).toBe('Usaha Saya');
+    expect(getAvatarInitial(settings?.greetingName ?? '')).toBe('P');
+
+    const assets = await db.assets.orderBy('order').toArray();
+    expect(assets.map((a) => a.id)).toEqual(['cash', 'bri', 'jolona']);
+    for (const asset of assets) {
+      expect(asset.initialBalance).toBe(0);
+      expect(asset.currentBalance).toBe(0);
+    }
+
+    expect(await db.products.count()).toBe(0);
+    expect(await db.transactions.count()).toBe(0);
+    expect(await db.debts.count()).toBe(0);
   });
 });

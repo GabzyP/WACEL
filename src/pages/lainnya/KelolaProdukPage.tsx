@@ -200,9 +200,28 @@ export function KelolaProdukPage() {
 
         <div className="bg-surface-container-lowest rounded-lg shadow-card border border-outline-variant/60 overflow-hidden">
           {filteredProducts.length === 0 ? (
-            <p className="p-gutter-xl text-center font-body text-body-md text-on-surface-variant">
-              Belum ada produk yang cocok.
-            </p>
+            <div className="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+              <p className="font-title text-title-md text-on-surface">
+                {products.length === 0
+                  ? 'Belum ada produk tersimpan'
+                  : 'Produk tidak ditemukan'}
+              </p>
+              <p className="font-body text-body-md text-on-surface-variant">
+                {products.length === 0
+                  ? 'Tambahkan produk sembako atau kue pesanan pertama Anda.'
+                  : 'Coba kata kunci atau filter kategori lain.'}
+              </p>
+              {products.length === 0 && (
+                <button
+                  type="button"
+                  onClick={openAddSheet}
+                  className="mt-gutter-xs min-h-[44px] px-gutter-lg rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs"
+                >
+                  <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                  <span>Tambah Produk</span>
+                </button>
+              )}
+            </div>
           ) : (
             <ul className="divide-y divide-outline-variant">
               {filteredProducts.map((product) => {

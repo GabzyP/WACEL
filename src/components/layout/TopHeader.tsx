@@ -15,7 +15,8 @@ export function TopHeader({ userName, dateLabel }: TopHeaderProps) {
   const products = useLiveQuery(() => db.products.toArray(), [], []);
   const [notifOpen, setNotifOpen] = useState(false);
 
-  const displayName = userName ?? settings?.greetingName ?? 'Ibu Siti';
+  const displayName =
+    (userName ?? settings?.greetingName)?.trim() || 'Pengguna';
   const avatarUrl = settings?.avatarUrl;
   const initial = getAvatarInitial(displayName);
   const displayDate = dateLabel ?? formatTanggalHariIni();

@@ -90,7 +90,7 @@ export function EksporCadanganPage() {
 
   const handleExportPdf = () => {
     const fileName = exportReportPdf({
-      businessName: settings?.businessName ?? 'Warung WACEL Siti',
+      businessName: settings?.businessName || 'Usaha Saya',
       periodLabel: monthRange.label,
       transactions: monthTransactions,
     });

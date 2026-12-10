@@ -114,7 +114,7 @@ export function formatDateGroupHeading(timestamp: number): string {
 
 /**
  * Ambil 1 huruf inisial utama untuk avatar bulat.
- * Contoh: "Ibu Siti" -> "S", "Wacel" -> "W"
+ * Contoh: "Pengguna" -> "P", "Ibu Ani" -> "A"
  */
 export function getAvatarInitial(name: string): string {
   const words = name
@@ -122,7 +122,7 @@ export function getAvatarInitial(name: string): string {
     .split(/\s+/)
     .filter(Boolean);
 
-  if (words.length === 0) return 'W';
+  if (words.length === 0) return 'P';
 
   const primaryWord =
     words.find((word) => !HONORIFICS.has(word.toLowerCase())) ?? words[0];

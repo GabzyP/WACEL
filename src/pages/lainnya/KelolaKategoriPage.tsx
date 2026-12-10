@@ -119,60 +119,79 @@ export function KelolaKategoriPage() {
       </div>
 
       <div className="bg-surface-container-lowest rounded-lg shadow-card border border-outline-variant/60 overflow-hidden">
-        <ul className="divide-y divide-outline-variant">
-          {categories.map((cat) => {
-            const style = ICON_MAP[cat.icon] ?? ICON_MAP.tag;
-            const Icon = style.icon;
-            const productCount = products.filter(
-              (p) => p.categoryId === cat.id,
-            ).length;
+        {categories.length === 0 ? (
+          <div className="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+            <p className="font-title text-title-md text-on-surface">
+              Belum ada kategori produk
+            </p>
+            <p className="font-body text-body-md text-on-surface-variant">
+              Tambahkan kategori untuk mengelompokkan produk di Etalase.
+            </p>
+            <button
+              type="button"
+              onClick={openAddSheet}
+              className="mt-gutter-xs min-h-[44px] px-gutter-lg rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs"
+            >
+              <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+              <span>Tambah Kategori</span>
+            </button>
+          </div>
+        ) : (
+          <ul className="divide-y divide-outline-variant">
+            {categories.map((cat) => {
+              const style = ICON_MAP[cat.icon] ?? ICON_MAP.tag;
+              const Icon = style.icon;
+              const productCount = products.filter(
+                (p) => p.categoryId === cat.id,
+              ).length;
 
-            return (
-              <li
-                key={cat.id}
-                className="px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md"
-              >
-                <div className="flex items-center gap-gutter-md min-w-0">
-                  <div
-                    className={[
-                      'w-11 h-11 rounded-md flex items-center justify-center shrink-0',
-                      style.badgeClass,
-                    ].join(' ')}
-                  >
-                    <Icon className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
+              return (
+                <li
+                  key={cat.id}
+                  className="px-gutter-lg py-gutter-md min-h-[68px] flex items-center justify-between gap-gutter-md"
+                >
+                  <div className="flex items-center gap-gutter-md min-w-0">
+                    <div
+                      className={[
+                        'w-11 h-11 rounded-md flex items-center justify-center shrink-0',
+                        style.badgeClass,
+                      ].join(' ')}
+                    >
+                      <Icon className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-title text-title-md text-on-surface truncate">
+                        {cat.name}
+                      </p>
+                      <p className="font-label text-label-md text-on-surface-variant tabular-nums">
+                        {productCount} produk
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="font-title text-title-md text-on-surface truncate">
-                      {cat.name}
-                    </p>
-                    <p className="font-label text-label-md text-on-surface-variant tabular-nums">
-                      {productCount} produk
-                    </p>
-                  </div>
-                </div>
 
-                <div className="flex items-center gap-gutter-xs shrink-0">
-                  <button
-                    type="button"
-                    aria-label={`Edit kategori ${cat.name}`}
-                    onClick={() => openEditSheet(cat)}
-                    className="w-11 h-11 rounded-md bg-surface-container text-on-surface hover:bg-primary-container hover:text-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center"
-                  >
-                    <Pencil className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Hapus kategori ${cat.name}`}
-                    onClick={() => handleDelete(cat)}
-                    className="w-11 h-11 rounded-md bg-expense-container/60 text-expense hover:bg-expense-container active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center"
-                  >
-                    <Trash2 className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  <div className="flex items-center gap-gutter-xs shrink-0">
+                    <button
+                      type="button"
+                      aria-label={`Edit kategori ${cat.name}`}
+                      onClick={() => openEditSheet(cat)}
+                      className="w-11 h-11 rounded-md bg-surface-container text-on-surface hover:bg-primary-container hover:text-primary active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center"
+                    >
+                      <Pencil className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Hapus kategori ${cat.name}`}
+                      onClick={() => handleDelete(cat)}
+                      className="w-11 h-11 rounded-md bg-expense-container/60 text-expense hover:bg-expense-container active:scale-95 transition-colors duration-state-change inline-flex items-center justify-center"
+                    >
+                      <Trash2 className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       {/* Bottom Sheet: Tambah / Edit Kategori */}

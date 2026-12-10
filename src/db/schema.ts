@@ -39,6 +39,17 @@ export interface ActiveBusinessLines {
   brilink: boolean;
 }
 
+export type UserRole = 'owner' | 'member';
+
+export type SyncTableName =
+  | 'businesses'
+  | 'profiles'
+  | 'assets'
+  | 'categories'
+  | 'products'
+  | 'transactions'
+  | 'debts';
+
 export interface AppSettings {
   id: 'app';
   ownerName: string;
@@ -49,11 +60,18 @@ export interface AppSettings {
   businessAddress: string;
   openHours: string;
   activeBusinessLines: ActiveBusinessLines;
+  /** Cache sesi lokal untuk mode offline-first */
+  userId?: string | null;
+  userEmail?: string | null;
+  businessId?: string | null;
+  businessJoinCode?: string | null;
+  userRole?: UserRole | null;
   pinHash: string;
   textSize: 'normal' | 'besar';
   darkMode: boolean;
   autoLockMinutes: 5 | 15 | 30 | null;
   lastBackupAt: string | null;
+  lastSyncedAt?: string | null;
   seeded: boolean;
 }
 
@@ -147,6 +165,20 @@ export interface TransactionRecord {
   netProfitImpact: number;
   note: string;
   imageUrl?: string;
+  /** Jejak pencatat transaksi (multi-user keluarga) */
+  recordedById?: string | null;
+  recordedByName?: string;
+  updatedAt?: number;
+  deletedAt?: number | null;
+}
+
+export interface SyncQueueRecord {
+  id?: number;
+  table: SyncTableName;
+  recordId: string;
+  operation: 'upsert' | 'delete';
+  payload?: Record<string, unknown>;
+  createdAt: number;
 }
 
 export interface DebtPaymentEntry {
