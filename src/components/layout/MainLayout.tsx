@@ -15,7 +15,7 @@ export function MainLayout() {
       <div className="w-full max-w-[430px] h-[100dvh] bg-surface flex flex-col overflow-hidden relative sm:border-x sm:border-outline-variant/80 sm:shadow-[0_0_40px_rgba(15,23,42,0.06)]">
         <TopHeader />
 
-        <main className="flex-1 overflow-y-auto overscroll-y-contain px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col gap-gutter-lg">
+        <main className="flex-1 overflow-y-auto overscroll-y-contain px-page-margin pt-gutter-lg pb-gutter-xl">
           <Outlet />
         </main>
 

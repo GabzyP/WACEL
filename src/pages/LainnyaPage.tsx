@@ -1,16 +1,151 @@
-import { Card } from '@/components/ui/Card';
+import {
+  BarChart3,
+  BookOpen,
+  ChevronRight,
+  Download,
+  HelpCircle,
+  History,
+  Info,
+  Lock,
+  LogOut,
+  Moon,
+  Package,
+  Store,
+  Tags,
+  Timer,
+  Type,
+  User,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
+
+interface MenuItem {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+interface MenuGroup {
+  id: string;
+  title: string;
+  items: MenuItem[];
+}
+
+const LAINNYA_MENU_GROUPS: readonly MenuGroup[] = [
+  {
+    id: 'profil',
+    title: 'Profil',
+    items: [
+      { id: 'profil-saya', label: 'Profil Saya', icon: User },
+      { id: 'profil-usaha', label: 'Profil Usaha', icon: Store },
+    ],
+  },
+  {
+    id: 'usaha-saya',
+    title: 'Usaha Saya',
+    items: [
+      { id: 'kelola-produk', label: 'Kelola Produk', icon: Package },
+      {
+        id: 'kelola-kategori-produk',
+        label: 'Kelola Kategori Produk',
+        icon: Tags,
+      },
+      { id: 'hutang-dan-piutang', label: 'Hutang dan Piutang', icon: BookOpen },
+      { id: 'kelola-aset', label: 'Kelola Aset', icon: Wallet },
+      { id: 'laporan', label: 'Laporan', icon: BarChart3 },
+    ],
+  },
+  {
+    id: 'data',
+    title: 'Data',
+    items: [
+      {
+        id: 'ekspor-cadangan-data',
+        label: 'Ekspor & Cadangan Data',
+        icon: Download,
+      },
+      { id: 'riwayat-lengkap', label: 'Riwayat Lengkap', icon: History },
+    ],
+  },
+  {
+    id: 'keamanan',
+    title: 'Keamanan',
+    items: [
+      { id: 'ganti-pin', label: 'Ganti Kata Sandi / PIN', icon: Lock },
+      { id: 'keluar-otomatis', label: 'Keluar Otomatis', icon: Timer },
+    ],
+  },
+  {
+    id: 'tampilan',
+    title: 'Tampilan',
+    items: [
+      { id: 'ukuran-teks', label: 'Ukuran Teks', icon: Type },
+      { id: 'mode-gelap', label: 'Mode Gelap', icon: Moon },
+    ],
+  },
+  {
+    id: 'bantuan',
+    title: 'Bantuan',
+    items: [
+      { id: 'cara-pakai', label: 'Cara Pakai', icon: HelpCircle },
+      { id: 'tentang-wacel', label: 'Tentang WACEL', icon: Info },
+    ],
+  },
+];
 
 export function LainnyaPage() {
   return (
-    <section aria-label="Lainnya" className="flex flex-col gap-gutter-md">
-      <Card className="p-gutter-xl flex flex-col gap-gutter-xs">
-        <h2 className="font-headline text-headline-md text-on-surface">
-          Lainnya
-        </h2>
-        <p className="font-body text-body-md text-on-surface-variant">
-          Kerangka halaman Lainnya WACEL siap diisi pada Fase 2.
-        </p>
-      </Card>
-    </section>
+    <div className="flex flex-col gap-section">
+      {LAINNYA_MENU_GROUPS.map((group) => (
+        <section
+          key={group.id}
+          aria-label={group.title}
+          className="flex flex-col gap-gutter-sm"
+        >
+          <h2 className="font-label text-label-md text-on-surface-variant px-gutter-xs">
+            {group.title}
+          </h2>
+          <div className="bg-surface-container-lowest rounded-lg shadow-card border border-outline-variant/60 overflow-hidden">
+            <ul className="divide-y divide-outline-variant">
+              {group.items.map(({ id, label, icon: Icon }) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    className="w-full text-left px-gutter-lg py-gutter-md min-h-[56px] flex items-center justify-between gap-gutter-md hover:bg-surface-container-low active:bg-surface-container transition-colors duration-state-change"
+                  >
+                    <div className="flex items-center gap-gutter-md min-w-0">
+                      <Icon
+                        className="w-5 h-5 text-primary shrink-0"
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                      <span className="font-title text-title-md text-on-surface truncate">
+                        {label}
+                      </span>
+                    </div>
+                    <ChevronRight
+                      className="w-5 h-5 text-on-surface-variant shrink-0"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))}
+
+      {/* Separate Red Logout Button */}
+      <section aria-label="Keluar Aplikasi">
+        <button
+          type="button"
+          className="w-full min-h-[56px] bg-surface-container-lowest rounded-lg px-gutter-lg py-gutter-md shadow-card border border-outline-variant/60 hover:bg-expense-container/40 active:scale-[0.99] transition-colors duration-state-change flex items-center justify-center gap-gutter-sm text-expense"
+        >
+          <LogOut className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
+          <span className="font-title text-title-md">Keluar</span>
+        </button>
+      </section>
+    </div>
   );
 }
